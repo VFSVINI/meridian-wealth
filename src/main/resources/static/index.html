@@ -148,6 +148,25 @@
       </details>
     </section>
 
+    <section class="page" data-page="oportunidades" hidden>
+      <div class="ph"><p class="eyebrow">Oportunidades</p><h1>Quais ativos estão numa boa janela para o meu perfil?</h1><p class="lede">Junta seu perfil com as métricas do mercado e mostra como cada ativo está hoje. É uma leitura de condições, nunca uma previsão.</p></div>
+      <div class="op-filters">
+        <div><p class="sm-l">Meu perfil</p><div class="mk-pills" id="opProf" role="group" aria-label="Perfil"></div></div>
+        <div><p class="sm-l">Horizonte</p><div class="mk-pills" id="opHor" role="group" aria-label="Horizonte"></div></div>
+      </div>
+      <p class="sm-l">Classe</p><div class="mk-pills" id="opCls" role="group" aria-label="Classe do ativo"></div>
+      <p><a class="mk-pill" href="#/perfil">Descobrir meu perfil</a></p>
+      <div class="banner-info"><b>Leitura de condições, não previsão.</b> Nenhum indicador sabe o que o preço fará amanhã. Aqui você vê como o ativo está hoje, de acordo com o seu perfil. Não é ordem nem recomendação.</div>
+      <p class="dn" id="opMsg" role="status"></p>
+      <div class="op-grid">
+        <section class="op-card"><p class="gp-k"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg><span>Radar de janelas</span><span class="cs-chip cy">dado real</span></p><div id="opRadar" class="op-svg"><span class="skel"></span></div>
+          <div class="op-leg"><span><i style="background:#55d6ff"></i>favorável</span><span><i style="background:#ffb340"></i>observar</span><span><i style="background:#8f9bc4"></i>aguardar</span><span><i class="op-hol"></i>fora do perfil</span></div><p class="src" id="opCount"></p></section>
+        <aside class="op-card op-det" id="opDet" aria-live="polite"><span class="skel"></span></aside>
+      </div>
+      <section class="cs-sec" aria-labelledby="opBestH"><p class="cs-kicker">Melhores janelas para o perfil <span id="opBest"></span></p><h2 class="cs-h2" id="opBestH">Os ativos em janela favorável hoje</h2><div class="op-cards" id="opCards"><span class="skel"></span></div></section>
+      <details class="ck-full"><summary><span>Como calculamos (regra publicada)</span><small>fatores, pesos, tetos de volatilidade e cortes dos veredictos</small></summary><div style="padding:0 clamp(16px,2vw,26px) var(--s4)" id="opRule" class="op-rule"></div></details>
+    </section>
+
     <section class="page" data-page="radar" hidden>
       <div class="ph"><p class="eyebrow">Análise</p><h1>Radar de relatórios</h1><p class="lede">Balanços e informes mensais dos dados abertos da CVM, com veredito calculado por regra explícita e o calendário de prazos.</p></div>
       <div class="symbar"><label>Ativo</label><div class="symPick" id="pickRadar"></div></div>
@@ -478,6 +497,7 @@
 <script src="/risco.js"></script>
 <script src="/mundo.js"></script>
 <script src="/cripto.js"></script>
+<script src="/oportunidades.js"></script>
 <script src="/auth.js"></script>
 <script src="/carteira.js"></script>
 <script src="/mapa.js"></script>
