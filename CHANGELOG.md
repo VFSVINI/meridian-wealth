@@ -6,6 +6,10 @@ Cada milestone fecha com uma tag `v0.<N>.0` e uma GitHub Release.
 
 ## [Não lançado]
 
+### Adicionado (item #55, Milestone 8: Cosmos)
+- **Oportunidades por perfil**: "Quais ativos estão numa boa janela para o meu perfil?", com filtros de perfil (conservador a agressivo), horizonte (curto prazo, cerca de 1 ano, longo prazo) e classe; **radar de janelas** (volatilidade na horizontal, nota de hoje na vertical, faixas favorável, observar e aguardar, e a região fora do perfil), detalhe do ativo com os seis fatores e seus pesos, cartões das melhores janelas e "Como calculamos" com a regra inteira.
+- `GET /api/opportunities?profile=&horizon=`: a nota (média ponderada de seis fatores de preço e risco do motor), o veredito, o teto de volatilidade do perfil e a regra publicada. Leitura de condições, nunca previsão nem recomendação; índices e ativos sem dado suficiente ficam de fora.
+
 ### Adicionado (item #63, Milestone 10: DevOps sem custo)
 - **Terraform** em `infra/terraform/` descrevendo o ambiente de produção (projeto Neon com PostgreSQL 16 e serviço web Docker no Render, com as mesmas variáveis do `render.yaml`), **sem aplicar**: a CI roda só `fmt -check` e `validate`. Um teste mantém o Terraform e o `render.yaml` dizendo a mesma coisa e garante que nenhum segredo entra nos arquivos (estado e `tfvars` ficam fora do Git).
 - ADR 045 compara Render + Neon com GCP Cloud Run (custo, cartão, partida a frio, banco) e recomenda ficar onde está; nada migra sem decisão do dono.
