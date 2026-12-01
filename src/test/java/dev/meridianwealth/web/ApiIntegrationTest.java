@@ -417,6 +417,41 @@ class ApiIntegrationTest {
     }
 
     @SuppressWarnings("unchecked")
+    @Test void opportunitiesRadarReadsTheEngineMetricsAndPublishesItsRule() {
+        Map<String, Object> d = rest.getForObject("/api/opportunities?profile=MODERATE&horizon=YEAR", Map.class);
+        assertThat(d.get("profile")).isEqualTo("MODERATE");
+        assertThat(d.get("horizonLabel")).isEqualTo("Cerca de 1 ano");
+        assertThat((String) d.get("disclaimer")).contains("Nenhum indicador sabe o que o preço fará amanhã").contains("não é ordem nem recomendação");
+        Map<String, Object> rule = (Map<String, Object>) d.get("rule");
+        Map<String, Integer> weights = (Map<String, Integer>) rule.get("weights");
+        assertThat(weights.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(100);
+        assertThat(rule.get("volatilityCap")).isEqualTo(0.45);
+        assertThat(rule.get("favorableFrom")).isEqualTo(65);
+        List<Map<String, Object>> items = (List<Map<String, Object>>) d.get("items");
+        assertThat(items).isNotEmpty().hasSize((Integer) d.get("count"));
+        assertThat(items).extracting(i -> i.get("assetClass")).as("índice é referência e não entra").doesNotContain("Índice");
+        boolean seenOut = false;
+        int previous = 101;
+        for (Map<String, Object> i : items) {
+            boolean out = "OUT_OF_PROFILE".equals(i.get("verdict"));
+            assertThat(!out || ((Number) i.get("annVol")).doubleValue() > 0.45).as(i.get("symbol") + " só sai do perfil acima do teto").isTrue();
+            if (out) seenOut = true;
+            else {
+                assertThat(seenOut).as("fora do perfil vem ao final").isFalse();
+                assertThat(((Number) i.get("score")).intValue()).isLessThanOrEqualTo(previous);
+                previous = ((Number) i.get("score")).intValue();
+            }
+            assertThat((List<?>) i.get("factors")).hasSize(6);
+        }
+        Map<String, Object> cons = rest.getForObject("/api/opportunities?profile=CONSERVATIVE&horizon=SHORT", Map.class);
+        assertThat(((Map<String, Object>) cons.get("rule")).get("volatilityCap")).isEqualTo(0.25);
+        assertThat(((Map<String, Object>) rest.getForObject("/api/opportunities?profile=AGGRESSIVE", Map.class).get("rule")).get("volatilityCap")).as("o agressivo não tem teto").isNull();
+        var bad = rest.getForEntity("/api/opportunities?profile=NOPE", Map.class);
+        assertThat(bad.getStatusCode().value()).isEqualTo(400);
+        assertThat((String) bad.getBody().get("error")).contains("profile");
+    }
+
+    @SuppressWarnings("unchecked")
     @Test void actuatorInfoIsPublicAndNamesTheCommitSoTheDeployWorkflowCanConfirmWhatIsLive() {
         Map<String, Object> info = rest.getForObject("/actuator/info", Map.class);
         assertThat(info.get("commit")).as("sem RENDER_GIT_COMMIT nem GIT_COMMIT o valor é 'desconhecido', nunca ausente").isNotNull();
