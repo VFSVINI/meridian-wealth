@@ -50,3 +50,4 @@ ADRs aceitos não são reescritos; uma mudança de rumo gera um ADR novo que sub
 | [043](043-observabilidade-local-com-prometheus-e-grafana.md) | Observabilidade: logs em JSON e pilha local Prometheus + Grafana | Aceito | 2026-11-28 |
 | [044](044-deploy-automatico-sob-comando.md) | Deploy automático sob comando, com o commit no ar conferido | Aceito | 2026-11-28 |
 | [045](045-infraestrutura-como-codigo-e-comparacao-de-nuvens.md) | Infraestrutura como código sem aplicar e comparação de nuvens | Aceito | 2026-11-28 |
+| [046](046-radar-de-janelas-por-perfil-com-regra-publicada.md) | Radar de janelas por perfil, com a regra publicada | Aceito | 2026-11-30 |
