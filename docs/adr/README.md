@@ -55,3 +55,4 @@ ADRs aceitos não são reescritos; uma mudança de rumo gera um ADR novo que sub
 | [048](048-solid-so-onde-doi-e-regras-de-arquitetura.md) | SOLID só onde dói, e as regras que travam o resultado | Aceito | 2026-12-01 |
 | [049](049-validacao-do-motor-sem-ia-e-sem-custo.md) | Validação do motor: a nota ordenou o retorno que veio depois? | Aceito | 2026-12-02 |
 | [050](050-alertas-configuracoes-e-boas-vindas-sem-servidor.md) | Alertas, Configurações e boas-vindas sem servidor novo | Aceito | 2026-12-02 |
+| [051](051-blockchain-somente-leitura-e-selo-de-data.md) | Blockchain: dados on-chain somente leitura e, depois, selo de data | Aceito | 2026-12-02 |

@@ -6,6 +6,9 @@ Cada milestone fecha com uma tag `v0.<N>.0` e uma GitHub Release.
 
 ## [Não lançado]
 
+### Adicionado (item #65: dados on-chain somente leitura)
+- Seção **Dados on-chain** na página Cripto: oferta das stablecoins em dólar (total, variação em 7 dias e as seis maiores, com variação de 24 h, 7 e 30 dias) e valor depositado (TVL) das oito maiores redes, lidos do DeFiLlama atrás de uma porta, com cache de 1 hora, último dado bom e "não informado" quando falta dado. Sem chave, sem carteira e sem operação (ADR 051). `GET /api/crypto/onchain`.
+
 ### Adicionado (item #56, parte 2: fecha o item)
 - **Alertas e calendário**: calendário real de prazos de divulgação da CVM, ordenado e com os dias que faltam, e alertas de nota do motor ou preço guardados só no aparelho, conferidos a cada minuto enquanto o app está aberto (a tela diz que não há e-mail nem push).
 - **Configurações**: tema, movimento reduzido, lista do que fica guardado no aparelho (apagável) e atalhos para Privacidade e Perfil. **Boas-vindas** em três passos na primeira visita, com "Pular", Esc e foco devolvido.
