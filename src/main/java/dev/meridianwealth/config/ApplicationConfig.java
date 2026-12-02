@@ -11,7 +11,10 @@ import dev.meridianwealth.application.port.ReportsPort;
 import dev.meridianwealth.application.port.CompositionPort;
 import dev.meridianwealth.application.MarketService;
 import dev.meridianwealth.application.OpportunityService;
+import dev.meridianwealth.application.MarketHistories;
+import dev.meridianwealth.domain.TimingEngine;
 import dev.meridianwealth.application.StressService;
+import dev.meridianwealth.application.ValidationService;
 import dev.meridianwealth.application.port.HistoricalPricePort;
 import dev.meridianwealth.application.OrderImpactService;
 import dev.meridianwealth.application.ThesisService;
@@ -99,6 +102,9 @@ public class ApplicationConfig {
 
     @Bean
     StressService stressService(HistoricalPricePort prices, Clock brasiliaClock) { return new StressService(prices, brasiliaClock); }
+
+    @Bean
+    ValidationService validationService(MarketService market, Clock brasiliaClock) { return new ValidationService(new MarketHistories(market), new TimingEngine(), brasiliaClock); }
 
     @Bean
     OpportunityService opportunityService(MarketService market) { return new OpportunityService(market); }
