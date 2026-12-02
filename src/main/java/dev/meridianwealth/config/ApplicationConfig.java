@@ -5,6 +5,8 @@ import dev.meridianwealth.application.BrazilHistoryService;
 import dev.meridianwealth.application.BrazilRatesService;
 import dev.meridianwealth.application.CompositionService;
 import dev.meridianwealth.application.CryptoInsightsService;
+import dev.meridianwealth.application.OnChainService;
+import dev.meridianwealth.application.port.OnChainPort;
 import dev.meridianwealth.application.port.CryptoInsightsPort;
 import dev.meridianwealth.application.ReportsService;
 import dev.meridianwealth.application.port.ReportsPort;
@@ -87,6 +89,11 @@ public class ApplicationConfig {
     @Bean
     CryptoInsightsService cryptoInsightsService(CryptoInsightsPort port, Clock brasiliaClock) {
         return new CryptoInsightsService(port, brasiliaClock);
+    }
+
+    @Bean
+    OnChainService onChainService(OnChainPort port, Clock brasiliaClock) {
+        return new OnChainService(port, brasiliaClock);
     }
 
     @Bean
