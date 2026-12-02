@@ -53,3 +53,4 @@ ADRs aceitos não são reescritos; uma mudança de rumo gera um ADR novo que sub
 | [046](046-radar-de-janelas-por-perfil-com-regra-publicada.md) | Radar de janelas por perfil, com a regra publicada | Aceito | 2026-11-30 |
 | [047](047-stress-test-com-cenarios-historicos-reais.md) | Stress test com cenários históricos reais | Aceito | 2026-12-01 |
 | [048](048-solid-so-onde-doi-e-regras-de-arquitetura.md) | SOLID só onde dói, e as regras que travam o resultado | Aceito | 2026-12-01 |
+| [049](049-validacao-do-motor-sem-ia-e-sem-custo.md) | Validação do motor: a nota ordenou o retorno que veio depois? | Aceito | 2026-12-02 |
