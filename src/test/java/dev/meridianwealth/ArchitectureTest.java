@@ -62,9 +62,9 @@ class ArchitectureTest {
 
     @ArchTest
     static final ArchRule seededRandomnessOnlyForRetryJitterAndMonteCarlo = noClasses().that()
-            .resideOutsideOfPackages("dev.meridianwealth.infrastructure.resilience..", "dev.meridianwealth.domain.montecarlo..")
+            .resideOutsideOfPackages("dev.meridianwealth.infrastructure.resilience..", "dev.meridianwealth.domain.montecarlo..", "dev.meridianwealth.domain.validation..")
             .should().dependOnClassesThat().haveFullyQualifiedName("java.util.SplittableRandom")
-            .because("o único sorteio com semente explícita fora do jitter é o do Monte Carlo, que gera cenários rotulados e nunca preços (ADR 020)");
+            .because("o único sorteio com semente explícita fora do jitter é o do Monte Carlo e o do bootstrap da validação do motor, que medem incerteza com semente fixa e nunca geram preços (ADR 020 e ADR 049)");
 
     @ArchTest
     static final ArchRule monteCarloIsPureDomain = classes().that().resideInAPackage("dev.meridianwealth.domain.montecarlo..")

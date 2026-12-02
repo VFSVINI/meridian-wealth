@@ -441,6 +441,27 @@ class ApiIntegrationTest {
     }
 
     @SuppressWarnings("unchecked")
+    @Test void engineValidationAnswersAtOnceAndEitherComputingOrWithTheThreeHorizonsAndTheDisclaimer() throws Exception {
+        Map<String, Object> d = null;
+        for (int i = 0; i < 100; i++) {
+            d = rest.getForObject("/api/validation", Map.class);
+            if ("READY".equals(d.get("status"))) break;
+            assertThat(d.get("status")).isIn("COMPUTING", "UNAVAILABLE");
+            Thread.sleep(100);
+        }
+        assertThat((String) d.get("disclaimer")).contains("Não prevê nada").contains("não é recomendação de investimento");
+        assertThat((java.util.List<String>) d.get("assumptions")).hasSize(5);
+        if ("READY".equals(d.get("status"))) {
+            var hs = (java.util.List<Map<String, Object>>) d.get("horizons");
+            assertThat(hs).extracting(h -> h.get("horizon")).containsExactly(5, 20, 60);
+            assertThat(hs).allSatisfy(h -> {
+                assertThat((String) h.get("verdictText")).isNotBlank();
+                assertThat((java.util.List<?>) h.get("bands")).hasSize(5);
+            });
+        }
+    }
+
+    @SuppressWarnings("unchecked")
     @Test void opportunitiesRadarReadsTheEngineMetricsAndPublishesItsRule() {
         Map<String, Object> d = rest.getForObject("/api/opportunities?profile=MODERATE&horizon=YEAR", Map.class);
         assertThat(d.get("profile")).isEqualTo("MODERATE");
