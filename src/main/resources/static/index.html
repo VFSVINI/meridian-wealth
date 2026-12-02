@@ -67,6 +67,10 @@
     <section class="page" data-page="academia" hidden>
       <div id="acHome">
         <div class="ph"><p class="eyebrow">Academia</p><h1>Por onde começo a entender investimentos?</h1><p class="lede">Nove módulos curtos, do básico ao avançado. Cada capítulo tem diagrama, exemplo, por que importa e um mini-quiz.</p></div>
+        <section class="pq-card" id="pqBox" aria-labelledby="pqH"><p class="gp-k"><span id="pqH">Pergunte à Academia</span><span class="cs-chip cy">busca no material, sem IA</span></p>
+          <div class="pq-row"><label class="sr-only" for="pqIn">Sua pergunta</label><input id="pqIn" type="search" maxlength="200" autocomplete="off" placeholder="ex.: o que é vacância em fundo imobiliário?"><button type="button" class="primary" id="pqGo">Buscar</button></div>
+          <p class="src">Exemplos: <button type="button" class="linkish" data-pq="O que são juros compostos?">juros compostos</button> · <button type="button" class="linkish" data-pq="Como ler o RSI e o MACD?">RSI e MACD</button> · <button type="button" class="linkish" data-pq="Por que diversificar a carteira?">diversificar</button></p>
+          <div id="pqOut" aria-live="polite"></div></section>
         <div class="ac-grid" id="acGrid"><span class="skel"></span></div>
         <p class="src ac-note">Conteúdo educativo: os exemplos numéricos são hipotéticos e nada aqui é recomendação de investimento. Procurando o significado de um termo? <button type="button" class="mk-btn" id="glossBtn">Abrir o glossário de termos</button></p>
       </div>
@@ -526,6 +530,7 @@
 <script src="/mercados.js"></script>
 <script src="/ativo.js"></script>
 <script src="/academia.js"></script>
+<script src="/pergunte.js"></script>
 <script src="/brasil.js"></script>
 <script src="/geo.js"></script>
 <script src="/saude.js"></script>

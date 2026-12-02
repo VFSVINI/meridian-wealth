@@ -636,3 +636,12 @@ html[data-motion="reduce"] *,html[data-motion="reduce"] *::before,html[data-moti
 .oc-kpi{display:grid;gap:2px;margin:var(--s3) 0}.oc-kpi b{font:500 clamp(28px,3vw,40px) var(--mono)}.oc-kpi small{color:var(--text-2);font-size:13px}
 .oc-bars{list-style:none;margin:var(--s2) 0 var(--s3);padding:0;display:grid;gap:var(--s2)}.oc-bars li{display:grid;grid-template-columns:minmax(90px,.8fr) minmax(0,3fr) auto;gap:var(--s3);align-items:center}.oc-bars i{display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--gold),var(--gold-2));width:var(--w)}
 @media(max-width:640px){.oc-bars li{grid-template-columns:1fr auto}.oc-bars i{grid-column:1/-1;grid-row:2}}
+
+/* Pergunte à Academia (#59) */
+.pq-card{border:1px solid var(--line);border-radius:16px;padding:var(--s4);background:linear-gradient(180deg,rgba(14,22,48,.85),rgba(8,13,30,.85));min-width:0;margin:var(--s3) 0}:root[data-theme="ivory"] .pq-card{background:var(--panel)}
+.pq-row{display:flex;gap:var(--s3);margin:var(--s3) 0}.pq-row input{flex:1;min-width:0}
+.pq-msg{margin:var(--s3) 0;padding:var(--s2) var(--s3);border-left:3px solid var(--line-2);color:var(--text)}.pq-msg.pq-refuse{border-left-color:var(--gold)}.pq-msg.pq-ok{border-left-color:var(--up)}
+.pq-hit{border-top:1px solid var(--line);padding:var(--s3) 0}.pq-ex{margin:var(--s2) 0;line-height:1.6;font-size:15px;color:var(--text-2)}
+@media(max-width:640px){.pq-row{flex-direction:column}}
+
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
