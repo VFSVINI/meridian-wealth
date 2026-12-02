@@ -163,7 +163,7 @@ async function loadComposition(sym){
     }
     if(d.notices.length)h+='<ul class="note">'+d.notices.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>';
     h+=`<div class="src" style="margin-top:8px">${esc(d.attribution)} Coordenadas por via são aproximadas. ${esc(d.disclaimer)}</div>`;
-    el.className='';el.style.fontSize='12px';el.innerHTML=h;
+    el.className='';el.style.fontSize='13px';el.innerHTML=h;
   }catch(e){if(sel===sym){el.className='mute';el.textContent='Composição indisponível agora.'}}
 }
 const VD={POSITIVE:'POSITIVO',NEUTRAL:'NEUTRO',NEGATIVE:'NEGATIVO'};
@@ -186,7 +186,7 @@ async function loadReports(sym){
     const d=await r.json();if(sel!==sym)return;
     let h=d.stale?`<div class="stale">Dado consultado há ${d.dataAgeDays} dias (limite ${d.staleAfterDays}): pode haver relatório mais novo.</div>`:'';
     const n=d.nextDeadline;
-    h+=n?`<div class="src"><b>Próximo prazo${GL('report-deadline')}:</b> ${esc(n.periodicityLabel)} ${esc(n.label)} até <b>${esc(n.deadline)}</b> <span class="mute">(prazo máximo legal; a divulgação pode vir antes)</span></div>`:'';
+    h+=n?`<div class="rr-next"><span><b>Próximo prazo${GL('report-deadline')}</b></span><b>${esc(n.deadline)}</b><span>${esc(n.periodicityLabel)} ${esc(n.label)} <span class="mute">(prazo máximo legal; a divulgação pode vir antes)</span></span></div>`:'';
     h+='<div class="src">'+d.sources.map(s=>`<b>${esc(s.kindLabel)}</b>: <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a> · consultado em ${esc(s.consultedOn)}`).join('<br>')+'</div>';
     h+='<div class="scroll">'+d.reports.slice(0,8).map(rrReport).join('')+'</div>';
     h+=`<table style="margin-top:8px"><thead><tr><th>Prazo</th><th>Período</th><th>Situação</th></tr></thead><tbody>${d.calendar.map(c=>`<tr><td>${esc(c.deadline)}</td><td>${esc(c.periodicityLabel)} ${esc(c.label)}<div class="mute">${esc(c.rule)}</div></td><td>${esc(c.statusLabel)}${c.deliveredOn?'<div class="mute">entregue em '+esc(c.deliveredOn)+'</div>':''}</td></tr>`).join('')}</tbody></table>`;
@@ -534,7 +534,7 @@ const IC={home:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',mercad
 const NAV=[['EXPLORAR',[['home','Início'],['mercados','Mercados'],['cripto','Cripto 24h'],['oportunidades','Oportunidades'],['cockpit','Ativo']]],
  ['ENTENDER',[['academia','Academia'],['brasil','Brasil: juros'],['geo','Geopolítica']]],
  ['SIMULAR',[['carteira','Minha Carteira'],['perfil','Perfil'],['shopping','Shopping'],['mapa','Mapa de ativos'],['montecarlo','Risco'],['simulador','Simulador'],['saude','Saúde dos dados']]],
- ['MAIS',[['radar','Radar de relatórios'],['correlacao','Correlação e concentração'],['composicao','Composição (Raio-X)'],['stress','Stress test'],['validacao','Validação do motor'],['alertas','Alertas','sob pedido'],['config','Configurações','item #11 e #15'],['privacidade','Privacidade e termos']]]];
+ ['MAIS',[['radar','Radar de relatórios'],['correlacao','Correlação e concentração'],['composicao','Composição (Raio-X)'],['stress','Stress test'],['validacao','Validação do motor'],['alertas','Alertas e calendário'],['config','Configurações'],['privacidade','Privacidade e termos']]]];
 const icon=id=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[id]||''}"/></svg>`;
 const PAGES=new Set([...document.querySelectorAll('.page')].map(p=>p.dataset.page));
 function buildNav(){

@@ -187,6 +187,19 @@
       <p class="src" id="vaNote"></p>
     </section>
 
+    <section class="page" data-page="alertas" hidden>
+      <div class="ph"><p class="eyebrow">Alertas e calendário</p><h1>O que merece a minha atenção?</h1><p class="lede">Os próximos prazos de divulgação dos relatórios e avisos que você mesmo cria, sobre a nota do motor ou o preço de um ativo.</p></div>
+      <div class="banner-info"><b>Como os alertas funcionam.</b> Ficam guardados só neste aparelho e são conferidos a cada minuto <b>enquanto o app está aberto</b>. Não há e-mail nem aviso com o app fechado. Não é recomendação.</div>
+      <section class="al-card"><p class="gp-k"><span>Novo alerta</span><span class="cs-chip am" id="alBadge"></span></p><div class="al-form" id="alForm"></div><div class="st-act"><button type="button" class="ghost" id="alEnable">Ligar avisos do navegador</button></div><p class="dn" id="alMsg" role="status" aria-live="polite"></p></section>
+      <section class="al-card"><p class="gp-k"><span>Meus alertas</span></p><div id="alList"><span class="skel"></span></div></section>
+      <section class="al-card"><p class="gp-k"><span>Calendário de divulgação (CVM)</span></p><div id="alCal"><span class="skel"></span></div></section>
+    </section>
+
+    <section class="page" data-page="config" hidden>
+      <div class="ph"><p class="eyebrow">Configurações</p><h1>Do seu jeito</h1><p class="lede">Aparência, o que fica guardado neste aparelho e atalhos para a conta e o perfil.</p></div>
+      <div id="cfBody"><span class="skel"></span></div>
+    </section>
+
     <section class="page" data-page="radar" hidden>
       <div class="ph"><p class="eyebrow">Análise</p><h1>Radar de relatórios</h1><p class="lede">Balanços e informes mensais dos dados abertos da CVM, com veredito calculado por regra explícita e o calendário de prazos.</p></div>
       <div class="symbar"><label>Ativo</label><div class="symPick" id="pickRadar"></div></div>
@@ -520,6 +533,8 @@
 <script src="/oportunidades.js"></script>
 <script src="/stress.js"></script>
 <script src="/validacao.js"></script>
+<script src="/alertas.js"></script>
+<script src="/config.js"></script>
 <script src="/auth.js"></script>
 <script src="/carteira.js"></script>
 <script src="/mapa.js"></script>
