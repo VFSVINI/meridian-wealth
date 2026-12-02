@@ -6,6 +6,11 @@ Cada milestone fecha com uma tag `v0.<N>.0` e uma GitHub Release.
 
 ## [Não lançado]
 
+### Adicionado (item #56, parte 2: fecha o item)
+- **Alertas e calendário**: calendário real de prazos de divulgação da CVM, ordenado e com os dias que faltam, e alertas de nota do motor ou preço guardados só no aparelho, conferidos a cada minuto enquanto o app está aberto (a tela diz que não há e-mail nem push).
+- **Configurações**: tema, movimento reduzido, lista do que fica guardado no aparelho (apagável) e atalhos para Privacidade e Perfil. **Boas-vindas** em três passos na primeira visita, com "Pular", Esc e foco devolvido.
+- **Radar de relatórios**: próximo prazo em destaque no visual Cosmos. As duas entradas "em breve" saíram do menu. ADR 050.
+
 ### Adicionado (item #58: validação do motor)
 - **Validação do motor** ("A nota do motor ordenou o que veio depois?"), sem IA e sem custo: refaz a nota de cada dia do histórico real de cada ativo (só com as barras até o dia, sem vazamento do futuro) e mede a correlação de postos com o retorno das 5, 20 e 60 barras seguintes, com **intervalo de 95% por bootstrap em blocos** (semente fixa), taxa de acerto por faixa de nota contra a média geral, e a estratégia da nota contra comprar e segurar com custo por troca.
 - O veredito é conservador e dito sem eufemismo: relação positiva, **sem evidência**, relação inversa ou amostra pequena. Na primeira medição real, a nota teve relação levemente inversa em 5 e 20 barras e nenhuma evidência em 60 (ADR 049).
