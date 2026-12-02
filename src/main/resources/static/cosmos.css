@@ -631,3 +631,8 @@ html[data-motion="reduce"] *,html[data-motion="reduce"] *::before,html[data-moti
 /* Radar de relatórios no Cosmos (#56) */
 .rr-next{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4);align-items:baseline;border:1px solid var(--gold);border-radius:14px;padding:var(--s3) var(--s4);margin:var(--s2) 0;background:rgba(255,179,64,.07)}.rr-next b{font:500 clamp(20px,2.4vw,28px) var(--mono);color:var(--gold-2)}
 .rx details{border:1px solid var(--line);border-radius:12px;padding:var(--s2) var(--s3);margin:var(--s2) 0}.rx details[open]{border-color:var(--line-2)}.rx summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:var(--s2) var(--s3);align-items:center;min-height:40px}
+
+/* Dados on-chain (#65) */
+.oc-kpi{display:grid;gap:2px;margin:var(--s3) 0}.oc-kpi b{font:500 clamp(28px,3vw,40px) var(--mono)}.oc-kpi small{color:var(--text-2);font-size:13px}
+.oc-bars{list-style:none;margin:var(--s2) 0 var(--s3);padding:0;display:grid;gap:var(--s2)}.oc-bars li{display:grid;grid-template-columns:minmax(90px,.8fr) minmax(0,3fr) auto;gap:var(--s3);align-items:center}.oc-bars i{display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--gold),var(--gold-2));width:var(--w)}
+@media(max-width:640px){.oc-bars li{grid-template-columns:1fr auto}.oc-bars i{grid-column:1/-1;grid-row:2}}
