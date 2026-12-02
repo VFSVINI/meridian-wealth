@@ -574,7 +574,7 @@ h3.sub .src{letter-spacing:0;text-transform:none;font-weight:400}
 :root[data-theme="ivory"] .op-out{fill:rgba(0,0,0,.05)}
 @media(max-width:700px){
   /* rótulos de 10 a 11 px ficam ilegíveis no celular: piso de 12 px */
-  th,.sv-k,.sm-l,.gp-lv,.tag,.chip,.cs-chip,.fresh,.ck-other-l,.num small,.card h2,.br-yt,.br-yb,.br-xa span,.pocket span,.ex span,.ck-cell span,.bt label,li b.mono,.mute{font-size:12px}
+  th,.sv-k,.sm-l,.gp-lv,.tag,.chip,.cs-chip,.fresh,.ck-other-l,.num small,.card h2,.br-yt,.br-yb,.br-xa span,.pocket span,.ex span,.ck-cell span,.bt label,li b.mono{font-size:12px}
   .sh-k{font-size:12px!important}
   .cr-kv span,.sv-kv span,.rk-nums span,.rk-sl label,td small,.mk-pill small,.sm-kv small,.sm-kv span{font-size:12px}
   .acts a,.acts button{display:inline-flex;align-items:center;min-height:36px;padding-top:6px;padding-bottom:6px}
