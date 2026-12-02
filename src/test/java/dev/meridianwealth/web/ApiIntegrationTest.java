@@ -441,6 +441,23 @@ class ApiIntegrationTest {
     }
 
     @SuppressWarnings("unchecked")
+    @Test void askTheAcademyAnswersFromTheMaterialRefusesAdviceAdmitsGapsAndRejectsBadInput() {
+        Map<String, Object> ok = rest.getForObject("/api/academy/ask?q={q}", Map.class, "O que são juros compostos?");
+        assertThat(ok.get("status")).isEqualTo("ANSWERED");
+        var hits = (java.util.List<Map<String, Object>>) ok.get("hits");
+        assertThat(hits.get(0).get("id")).isEqualTo("m1c3");
+        assertThat((String) hits.get(0).get("excerpt")).isNotBlank();
+        assertThat((String) ok.get("disclaimer")).contains("nada aqui é recomendação de investimento");
+        Map<String, Object> refused = rest.getForObject("/api/academy/ask?q={q}", Map.class, "Devo comprar Petrobras agora?");
+        assertThat(refused.get("status")).isEqualTo("REFUSED");
+        assertThat((java.util.List<?>) refused.get("hits")).isEmpty();
+        assertThat((String) refused.get("message")).contains("não indico");
+        assertThat(rest.getForObject("/api/academy/ask?q={q}", Map.class, "Qual a capital da França?").get("status")).isEqualTo("NO_MATCH");
+        assertThat(rest.getForEntity("/api/academy/ask?q=ab", Map.class).getStatusCode().value()).isEqualTo(400);
+        assertThat(rest.getForEntity("/api/academy/ask", Map.class).getStatusCode().is4xxClientError()).isTrue();
+    }
+
+    @SuppressWarnings("unchecked")
     @Test void onChainAnswersReadOnlyWithNoticeAndNeverInventsWhenTheSourceIsMissing() {
         Map<String, Object> d = rest.getForObject("/api/crypto/onchain", Map.class);
         assertThat((String) d.get("notice")).contains("Somente leitura").contains("não é recomendação de investimento");

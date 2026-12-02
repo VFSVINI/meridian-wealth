@@ -4,7 +4,9 @@ import dev.meridianwealth.application.BacktestService;
 import dev.meridianwealth.application.BrazilHistoryService;
 import dev.meridianwealth.application.BrazilRatesService;
 import dev.meridianwealth.application.CompositionService;
+import dev.meridianwealth.application.AcademyService;
 import dev.meridianwealth.application.CryptoInsightsService;
+import dev.meridianwealth.application.port.CorpusPort;
 import dev.meridianwealth.application.OnChainService;
 import dev.meridianwealth.application.port.OnChainPort;
 import dev.meridianwealth.application.port.CryptoInsightsPort;
@@ -89,6 +91,11 @@ public class ApplicationConfig {
     @Bean
     CryptoInsightsService cryptoInsightsService(CryptoInsightsPort port, Clock brasiliaClock) {
         return new CryptoInsightsService(port, brasiliaClock);
+    }
+
+    @Bean
+    AcademyService academyService(CorpusPort corpus) {
+        return new AcademyService(corpus);
     }
 
     @Bean
