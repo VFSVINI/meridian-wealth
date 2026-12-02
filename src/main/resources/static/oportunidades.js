@@ -37,16 +37,16 @@
   }
 
   function radar(list) {
-    const W = 560, H = 360, L = 36, R = 12, T = 12, B = 30, cap = OP.data.rule.volatilityCap, xmax = 0.9, X = v => L + (W - L - R) * Math.min(v, xmax) / xmax, Y = s => T + (H - T - B) * (1 - s / 100);
+    const W = 560, H = 380, L = 36, R = 12, T = 12, B = 50, cap = OP.data.rule.volatilityCap, xmax = 0.9, X = v => L + (W - L - R) * Math.min(v, xmax) / xmax, Y = s => T + (H - T - B) * (1 - s / 100);
     const fav = OP.data.rule.favorableFrom, wat = OP.data.rule.watchFrom;
     const bands = `<rect x="${L}" y="${Y(100)}" width="${W - L - R}" height="${Y(fav) - Y(100)}" class="op-b1"/><rect x="${L}" y="${Y(fav)}" width="${W - L - R}" height="${Y(wat) - Y(fav)}" class="op-b2"/><rect x="${L}" y="${Y(wat)}" width="${W - L - R}" height="${Y(0) - Y(wat)}" class="op-b3"/>`
       + `<text x="${L + 6}" y="${Y(100) + 14}" class="op-bl">FAVORÁVEL</text><text x="${L + 6}" y="${Y(fav) + 14}" class="op-bl">OBSERVAR</text><text x="${L + 6}" y="${Y(wat) + 14}" class="op-bl">AGUARDAR</text>`;
     const out = cap == null ? '' : `<rect x="${X(cap)}" y="${T}" width="${W - R - X(cap)}" height="${H - T - B}" class="op-out"/><text x="${W - R - 6}" y="${T + 14}" text-anchor="end" class="op-bl">FORA DO PERFIL</text>`;
     const dots = list.map(i => { const v = VERDICT[i.verdict], pick = i.symbol === OP.pick, cx = X(i.annVol), cy = Y(i.score);
       return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${pick ? 8 : 5.5}" class="op-d${i.verdict === 'OUT_OF_PROFILE' ? ' out' : ''}${pick ? ' pick' : ''}" fill="${i.verdict === 'OUT_OF_PROFILE' ? 'none' : v[2]}" stroke="${v[2]}" tabindex="0" role="button" data-opp="${esc(i.symbol)}" aria-pressed="${pick}" aria-label="${esc(i.symbol)}: nota ${i.score}, ${v[0].toLowerCase()}, volatilidade ${pct(i.annVol)}"><title>${esc(i.symbol)} · nota ${i.score}</title></circle>`; }).join('');
-    const ticks = [0, 0.2, 0.4, 0.6, 0.8].map(v => `<text x="${X(v)}" y="${H - 10}" text-anchor="middle" class="op-tk">${pct(v)}</text>`).join('');
+    const ticks = [0, 0.2, 0.4, 0.6, 0.8].map(v => `<text x="${X(v)}" y="${H - 30}" text-anchor="middle" class="op-tk">${pct(v)}</text>`).join('');
     return `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Radar de janelas: cada ponto é um ativo; para cima, melhores condições hoje; para a direita, mais volatilidade. Os cartões e o detalhe trazem os mesmos números em texto.">${bands}${out}${ticks}${dots}`
-      + `<text x="${W / 2}" y="${H - 0}" text-anchor="middle" class="op-ax">volatilidade anualizada do ativo →</text><text x="10" y="${H / 2}" text-anchor="middle" transform="rotate(-90 10 ${H / 2})" class="op-ax">condições de hoje (nota) →</text></svg>`;
+      + `<text x="${W / 2}" y="${H - 6}" text-anchor="middle" class="op-ax">volatilidade anualizada do ativo →</text><text x="10" y="${H / 2}" text-anchor="middle" transform="rotate(-90 10 ${H / 2})" class="op-ax">condições de hoje (nota) →</text></svg>`;
   }
 
   const fmt = {

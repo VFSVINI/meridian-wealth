@@ -11,7 +11,7 @@
 --radius:12px;--r:10px;--nav-w:252px;--top-h:64px;color-scheme:dark}
 :root[data-theme="ivory"]{--bg:#f4f0e6;--panel:#fffdf8;--panel-2:#f7f2e5;--popover:#ffffff;--line:#d8cfb8;--line-2:#a99d7c;
 --text:#161a26;--text-2:#40485c;--text-3:#586079;--gold:#8a5a00;--gold-2:#6e4800;--up:#0a6b59;--down:#a63a34;--warn:#8a5a00;--info:#1f5f9a;
---gold-fg:#fff8e8;--gold-grad:linear-gradient(180deg,#b57a12,#8a5a00);--cyan:#1f5f9a;--violet:#5b43b8}
+--gold-fg:#fff8e8;--gold-grad:linear-gradient(180deg,#9a6508,#7a4e00);--cyan:#1f5f9a;--violet:#5b43b8}
 
 /* fundo: espaço profundo com dois brilhos suaves (verde-azulado à esquerda, âmbar embaixo à direita) e a tela das estrelas */
 body{background:var(--bg);font-family:var(--sans);position:relative}
@@ -566,3 +566,23 @@ h3.sub .src{letter-spacing:0;text-transform:none;font-weight:400}
 .op-rule table{margin:var(--s3) 0}
 @media(max-width:1100px){.op-grid{grid-template-columns:1fr}.op-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.op-cards{grid-template-columns:1fr}.op-top{grid-template-columns:1fr;justify-items:center}.op-bl,.op-tk,.op-ax{font-size:16px}}
+
+/* Celular e Ivory (item #56, parte 1): correções da auditoria automatizada em 390 px e no tema Ivory */
+:root[data-theme="ivory"] .cs-title em{background:linear-gradient(90deg,#7a4e00,#9a6508);-webkit-background-clip:text;background-clip:text}
+:root[data-theme="ivory"] .ck-full,:root[data-theme="ivory"] .mw-note,:root[data-theme="ivory"] .mk-btn{background:var(--panel)}
+:root[data-theme="ivory"] .br-yt,:root[data-theme="ivory"] .br-yb{background:rgba(255,253,248,.88)}
+:root[data-theme="ivory"] .op-out{fill:rgba(0,0,0,.05)}
+@media(max-width:700px){
+  /* rótulos de 10 a 11 px ficam ilegíveis no celular: piso de 12 px */
+  th,.sv-k,.sm-l,.gp-lv,.tag,.chip,.cs-chip,.fresh,.ck-other-l,.num small,.card h2,.br-yt,.br-yb,.br-xa span,.pocket span,.ex span,.ck-cell span,.bt label,li b.mono,.mute{font-size:12px}
+  .sh-k{font-size:12px!important}
+  .cr-kv span,.sv-kv span,.rk-nums span,.rk-sl label,td small,.mk-pill small,.sm-kv small,.sm-kv span{font-size:12px}
+  .acts a,.acts button{display:inline-flex;align-items:center;min-height:36px;padding-top:6px;padding-bottom:6px}
+  .ck-full>summary small,.mk-item small,.op-c .src,.sv-legend,.cr-leg2,.op-leg,.mw-leg,.gp-legend,.sm-lg{font-size:12px}
+  /* alvos de toque de pelo menos 40 px (a norma de acessibilidade pede 24 e o iOS recomenda 44) */
+  .mk-pill,.mk-view,.mk-ranges button,.mk-btn,.sh-cmp,.fchip,.pf-o,.cs-step a,.cs-step button,.cs-btn{min-height:40px}
+  .fchip{padding-top:8px;padding-bottom:8px;min-height:36px}
+  input[type="text"],input[type="search"],input[type="number"],input[type="date"],select{min-height:40px}
+  button.gl{position:relative}button.gl::after{content:"";position:absolute;inset:-12px}
+}
+@media(pointer:coarse){button.gl{position:relative}button.gl::after{content:"";position:absolute;inset:-12px}}

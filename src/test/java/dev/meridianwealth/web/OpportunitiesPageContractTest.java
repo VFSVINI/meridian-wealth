@@ -33,5 +33,6 @@ class OpportunitiesPageContractTest {
         assertThat(js).contains("Radar de janelas: cada ponto é um ativo").contains("Os cartões e o detalhe trazem os mesmos números em texto.").contains("tabindex=\"0\" role=\"button\"").contains("e.key === 'Enter'");
         assertThat(js).as("o redesenho devolve o foco ao mesmo elemento").contains("n.focus({preventScroll: true})").contains("['opp', 'oph', 'opc', 'ops', 'opa']");
         assertThat(StaticPage.file("cosmos.css")).contains(".op-d.out{stroke-dasharray:2 2}");
+        assertThat(js).as("no celular os números do eixo e o título do eixo não se sobrepõem").contains("B = 50,").contains("y=\"${H - 30}\" text-anchor=\"middle\" class=\"op-tk\"").contains("y=\"${H - 6}\"");
     }
 }
