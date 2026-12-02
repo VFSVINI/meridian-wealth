@@ -6,6 +6,11 @@ Cada milestone fecha com uma tag `v0.<N>.0` e uma GitHub Release.
 
 ## [Não lançado]
 
+### Adicionado (item #35, absorvido pelo #56)
+- **Stress test** ("Como a minha carteira teria passado pelas crises?"): aplica à carteira de hoje (a salva ou uma informada na hora) o que cada ativo **realmente fez** em cinco janelas de crise: crise financeira global de 2008, taper tantrum de 2013, delação da JBS em 2017, crash da COVID-19 em 2020 e alta de juros em 2022. Mostra o impacto em reais e em percentual por janela, a pior janela, o detalhe por ativo e, para comparar, o S&P 500 e o Ibovespa do mesmo período (lidos das mesmas séries: −46,0% e −29,9% em 2008, por exemplo).
+- Ativo em dólar leva a variação real do câmbio na janela; ativo que não existia na época (ou sem série) fica de fora e a **cobertura** diz quanto da carteira entrou; nada é estimado. É retrato do passado, nunca previsão.
+- `POST /api/stress` (rota de cálculo pesado, com o limite curto por IP): a série de cada ativo é buscada uma vez e guardada, já que o passado não muda.
+
 ### Corrigido (item #56, parte 1: celular e Ivory)
 - **Auditoria automatizada** das 19 páginas em 390 px e nos dois temas (rolagem horizontal, tamanho do texto, alvos de toque e contraste calculado sobre o fundo real). Nenhuma página rola de lado no celular.
 - **Ivory:** o botão dourado tinha texto claro sobre dourado claro (contraste 3,4); o degradê ficou mais escuro (4,7 a 6,8). A palavra em destaque do título do Início quase sumia no fundo claro. Os blocos recolhíveis ("Gráficos detalhados", "Como calculamos"), a nota do mapa, os botões de contorno e os rótulos do gráfico de juros tinham fundo escuro fixo e engoliam o texto: agora usam o fundo do tema. Todas as páginas passam com contraste de 4,5 ou mais.

@@ -99,7 +99,7 @@ Aberto em 2026-11-23, a partir do primeiro uso do site no ar (feedback do dono d
 - [ ] **#32** Cockpit profissional e mais gráficos interativos.
 - [x] **#33** (Issue #82, ADR 034) Universo de ativos: catálogo montado de listas oficiais (SEC, CVM e B3, com permissão de download dada em 2026-11-23) e busca de qualquer ativo nacional e global.
 - [x] **#34** (Issue #84, ADR 035) Composição e Mapa para todos os ativos, só com o que uma fonte publica ("não informado" no resto).
-- [ ] **#35** Stress testing com cenários históricos reais (absorve o #27 do Milestone 6).
+- [x] **#35** (Issue #119, ADR 047) Stress testing com cenários históricos reais: cinco janelas de crise aplicadas à carteira de hoje com os retornos reais de cada ativo e a variação real do dólar, cobertura por janela e nada de previsão (absorve o #27 do Milestone 6).
 - [ ] **#36** Perfil de investidor com questionário profissional.
 - [ ] **#37** Geopolítica em dia (verificar a frequência de atualização das manchetes antes de mexer).
 - [ ] **#38** Redefinição de senha por e-mail (serviço de e-mail gratuito, chaves só como segredo).
@@ -125,7 +125,7 @@ Aberto em 2026-11-24. O dono achou o site no ar com informação demais e telas 
 - [x] **#53** (Issue #101, ADR 041) Mapa de ativos (Mundo e Brasil), Risco (Monte Carlo com paisagem de probabilidades), Simulador pré-ordem ("órbita da carteira") e Saúde dos dados ("constelação de fontes").
 - [x] **#54** (Issue #106, ADR 042) Cripto 24h com dado real: ao vivo, sistema de moedas, relógio de 24 horas, participação no volume, medo e ganância e tabela de 12 moedas, só com fonte conectada.
 - [x] **#55** (Issue #115, ADR 046) Oportunidades por perfil: radar de janelas por perfil e horizonte, com seis fatores de preço e risco do motor, teto de volatilidade por perfil e a regra publicada; leitura de condições, nunca previsão.
-- [ ] **#56** Celular e Ivory de todas as páginas, estados de primeira classe, e as telas da série anterior que o Cosmos não redesenhou (Radar de relatórios, Stress test, Alertas e calendário, Configurações, Onboarding), absorvendo o #35. **Parte 1 feita (Issue #117): auditoria automatizada em 390 px e no Ivory de todas as páginas, com as correções.** Faltam as telas que ainda não existem (Stress test #35, Alertas e calendário, Configurações, Onboarding) e a releitura visual do Radar de relatórios.
+- [ ] **#56** Celular e Ivory de todas as páginas, estados de primeira classe, e as telas da série anterior que o Cosmos não redesenhou (Radar de relatórios, Stress test, Alertas e calendário, Configurações, Onboarding), absorvendo o #35. **Parte 1 feita (Issue #117): auditoria automatizada em 390 px e no Ivory de todas as páginas, com as correções.** **Stress test (#35) feito (Issue #119).** Faltam Alertas e calendário, Configurações, Onboarding e a releitura visual do Radar de relatórios.
 O catálogo de ativos (**#33**) segue como prioridade em paralelo: sem ele a busca do protótipo não cobre tudo o que é negociado.
 
 ### Milestone 9 — Qualidade de código, validação do motor e IA
