@@ -44,6 +44,19 @@ public class YahooClient implements ProviderStatusSource {
 
     public List<Candle> history(String symbol) { return historyChart(symbol).candles(); }
 
+    /** Gráfico diário com o fuso da bolsa do ativo: a data de cada barra é a do pregão naquele fuso (a Yahoo marca a barra na abertura, que em UTC pode cair no dia anterior em Tóquio e Sydney). */
+    public record Dated(Chart chart, ZoneId zone) {}
+
+    /** Fechamentos diários entre duas datas (segundos Unix), para o stress test: o passado não muda, então a chamada espera a vez em vez de falhar no limite local. */
+    public Dated chartBetween(String symbol, long fromEpochSeconds, long toEpochSeconds) {
+        String u = "https://query1.finance.yahoo.com/v8/finance/chart/" + URLEncoder.encode(symbol, StandardCharsets.UTF_8) + "?period1=" + fromEpochSeconds + "&period2=" + toEpochSeconds + "&interval=1d";
+        return executor.callPatiently(() -> parseDated(http.get(u, Map.of())), ResilientExecutor.BACKGROUND_WAIT);
+    }
+
+    static Dated parseDated(String json) throws IOException {
+        return new Dated(parseChart(json), zoneOf(JSON.readTree(json).path("chart").path("result").path(0).path("meta")));
+    }
+
     private static String url(String symbol, String range) {
         return "https://query1.finance.yahoo.com/v8/finance/chart/"
                 + URLEncoder.encode(symbol, StandardCharsets.UTF_8) + "?range=" + range + "&interval=1d";

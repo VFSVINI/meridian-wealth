@@ -534,7 +534,7 @@ const IC={home:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',mercad
 const NAV=[['EXPLORAR',[['home','Início'],['mercados','Mercados'],['cripto','Cripto 24h'],['oportunidades','Oportunidades'],['cockpit','Ativo']]],
  ['ENTENDER',[['academia','Academia'],['brasil','Brasil: juros'],['geo','Geopolítica']]],
  ['SIMULAR',[['carteira','Minha Carteira'],['perfil','Perfil'],['shopping','Shopping'],['mapa','Mapa de ativos'],['montecarlo','Risco'],['simulador','Simulador'],['saude','Saúde dos dados']]],
- ['MAIS',[['radar','Radar de relatórios'],['correlacao','Correlação e concentração'],['composicao','Composição (Raio-X)'],['stress','Stress testing','sob pedido'],['alertas','Alertas','sob pedido'],['config','Configurações','item #11 e #15'],['privacidade','Privacidade e termos']]]];
+ ['MAIS',[['radar','Radar de relatórios'],['correlacao','Correlação e concentração'],['composicao','Composição (Raio-X)'],['stress','Stress test'],['alertas','Alertas','sob pedido'],['config','Configurações','item #11 e #15'],['privacidade','Privacidade e termos']]]];
 const icon=id=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[id]||''}"/></svg>`;
 const PAGES=new Set([...document.querySelectorAll('.page')].map(p=>p.dataset.page));
 function buildNav(){

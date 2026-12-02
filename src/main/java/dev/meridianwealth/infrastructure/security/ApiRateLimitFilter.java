@@ -73,6 +73,7 @@ public class ApiRateLimitFilter extends OncePerRequestFilter {
         }
         if (!over && authRoute) over = cache.incrementWindow("rl:auth:" + ip, Duration.ofMinutes(1)) > authPerMinute;
         boolean heavyRoute = path.startsWith("/api/risk/") || path.startsWith("/api/me/risk/")
+                || path.equals("/api/stress")   // até 30 consultas à Yahoo na primeira vez: mesmo limite curto do Monte Carlo
                 || (path.startsWith("/api/catalog/") && path.endsWith("/track"));
         if (!over && heavyRoute) over = cache.incrementWindow("rl:heavy:" + (who != null ? who.userId() : ip), Duration.ofMinutes(1)) > heavyPerMinute;
         if (over) {

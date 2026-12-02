@@ -167,6 +167,18 @@
       <details class="ck-full"><summary><span>Como calculamos (regra publicada)</span><small>fatores, pesos, tetos de volatilidade e cortes dos veredictos</small></summary><div style="padding:0 clamp(16px,2vw,26px) var(--s4)" id="opRule" class="op-rule"></div></details>
     </section>
 
+    <section class="page" data-page="stress" hidden>
+      <div class="ph"><p class="eyebrow">Stress test</p><h1>Como a minha carteira teria passado pelas crises?</h1><p class="lede">Aplica à carteira de hoje o que cada ativo realmente fez em cinco janelas de crise do passado. É um retrato do que já aconteceu, nunca uma previsão.</p></div>
+      <div class="banner-info"><b>O passado não se repete igual.</b> O resultado descreve o que teria acontecido naquelas janelas, com dados reais de cada ativo e do dólar. Ativo que ainda não existia na época fica de fora e a cobertura diz quanto da carteira entrou. Não é recomendação.</div>
+      <section class="st-card"><p class="gp-k"><span>Sua carteira</span></p><p class="src" id="stSrc"></p><div id="stRows" class="st-rows"></div>
+        <div class="st-act"><button type="button" class="ghost" data-sts="add:0">+ Adicionar ativo</button><button type="button" class="ghost" data-sts="saved:0">Usar minha carteira salva</button><button type="button" class="primary" id="stRun" data-sts="run:0">Rodar o stress test</button></div>
+        <p class="dn" id="stMsg" role="status" aria-live="polite"></p></section>
+      <div id="stWorst"></div>
+      <div class="st-cards" id="stCards"><span class="skel"></span></div>
+      <section class="st-card st-det" id="stDet" aria-live="polite"></section>
+      <p class="src" id="stNote"></p>
+    </section>
+
     <section class="page" data-page="radar" hidden>
       <div class="ph"><p class="eyebrow">Análise</p><h1>Radar de relatórios</h1><p class="lede">Balanços e informes mensais dos dados abertos da CVM, com veredito calculado por regra explícita e o calendário de prazos.</p></div>
       <div class="symbar"><label>Ativo</label><div class="symPick" id="pickRadar"></div></div>
@@ -498,6 +510,7 @@
 <script src="/mundo.js"></script>
 <script src="/cripto.js"></script>
 <script src="/oportunidades.js"></script>
+<script src="/stress.js"></script>
 <script src="/auth.js"></script>
 <script src="/carteira.js"></script>
 <script src="/mapa.js"></script>

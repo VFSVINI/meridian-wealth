@@ -11,6 +11,8 @@ import dev.meridianwealth.application.port.ReportsPort;
 import dev.meridianwealth.application.port.CompositionPort;
 import dev.meridianwealth.application.MarketService;
 import dev.meridianwealth.application.OpportunityService;
+import dev.meridianwealth.application.StressService;
+import dev.meridianwealth.application.port.HistoricalPricePort;
 import dev.meridianwealth.application.OrderImpactService;
 import dev.meridianwealth.application.ThesisService;
 import dev.meridianwealth.application.StatusService;
@@ -94,6 +96,9 @@ public class ApplicationConfig {
 
     @Bean
     OrderImpactService orderImpactService(MarketService market) { return new OrderImpactService(market); }
+
+    @Bean
+    StressService stressService(HistoricalPricePort prices, Clock brasiliaClock) { return new StressService(prices, brasiliaClock); }
 
     @Bean
     OpportunityService opportunityService(MarketService market) { return new OpportunityService(market); }
