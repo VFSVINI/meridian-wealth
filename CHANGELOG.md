@@ -6,6 +6,11 @@ Cada milestone fecha com uma tag `v0.<N>.0` e uma GitHub Release.
 
 ## [Não lançado]
 
+### Alterado (item #57, Milestone 9: qualidade de código; nenhum comportamento mudou)
+- O `MarketService` foi dividido por responsabilidade: o conjunto de ativos acompanhados com teto (`TrackedSet`), o diário de sinais (`SignalJournal`), o backtest com cache pela versão dos dados (`CachedBacktests`) e o alinhamento do benchmark por data local de cada bolsa (`BenchmarkAlignment`, no domínio). A API pública é a mesma; os testes do serviço passaram sem alteração.
+- O motor de timing é injetado; as fontes de histórico (brapi, Yahoo, Stooq, Frankfurter) viraram estratégias numa lista ordenada (`HistorySource`); o construtor do `AuthService` ficou com oito parâmetros (`LoginLimiters`).
+- Novas regras de arquitetura no `mvn verify`: sem ciclos entre assuntos do domínio e da aplicação, no máximo 20 métodos públicos por caso de uso e 8 parâmetros por construtor. ADR 048 registra o que foi feito e o que foi avaliado e deixado de fora (dividir o `MarketDataPort`, reagrupar pacotes, registro de classes de ativo).
+
 ### Adicionado (item #35, absorvido pelo #56)
 - **Stress test** ("Como a minha carteira teria passado pelas crises?"): aplica à carteira de hoje (a salva ou uma informada na hora) o que cada ativo **realmente fez** em cinco janelas de crise: crise financeira global de 2008, taper tantrum de 2013, delação da JBS em 2017, crash da COVID-19 em 2020 e alta de juros em 2022. Mostra o impacto em reais e em percentual por janela, a pior janela, o detalhe por ativo e, para comparar, o S&P 500 e o Ibovespa do mesmo período (lidos das mesmas séries: −46,0% e −29,9% em 2008, por exemplo).
 - Ativo em dólar leva a variação real do câmbio na janela; ativo que não existia na época (ou sem série) fica de fora e a **cobertura** diz quanto da carteira entrou; nada é estimado. É retrato do passado, nunca previsão.
