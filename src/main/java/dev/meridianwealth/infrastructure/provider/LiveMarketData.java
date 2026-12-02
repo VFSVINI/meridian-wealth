@@ -87,10 +87,6 @@ public class LiveMarketData implements MarketDataPort {
     }
 
     /** Histórico de uma fonte; {@code lastQuote} traz o horário real da última cotação quando a fonte informa. */
-    private record Fetched(List<Candle> candles, Quote lastQuote) {}
-
-    private record Source(String name, Supplier<Fetched> fetch) {}
-
     private final long pollOpenMs;
     private final long pollClosedMs;
     private final Duration quoteTtl;
@@ -98,6 +94,7 @@ public class LiveMarketData implements MarketDataPort {
     private final StooqClient stooq;
     private final BrapiClient brapi;
     private final FrankfurterClient frankfurter;
+    private final List<HistorySource> historySources;
     private final FinnhubClient finnhub;
     private final PaidQuoteFeed paidFeed;
     private final CandleStore store;
@@ -116,6 +113,7 @@ public class LiveMarketData implements MarketDataPort {
         this.stooq = stooq;
         this.brapi = brapi;
         this.frankfurter = frankfurter;
+        this.historySources = HistorySource.standard(brapi, yahoo, stooq, frankfurter);
         this.finnhub = finnhub;
         this.paidFeed = paidFeed;
         this.store = store;
@@ -187,28 +185,16 @@ public class LiveMarketData implements MarketDataPort {
     @Override
     public HistoryResult history(String symbol, int bars) {
         Symbols sy = Universe.entry(symbol).symbols();
-        List<Source> sources = new ArrayList<>();
-        if (sy.brapi() != null) sources.add(new Source(Provider.BRAPI.label(), () -> new Fetched(brapi.history(sy.brapi()), null)));
-        if (sy.yahoo() != null) {
-            sources.add(new Source("Yahoo", () -> {
-                YahooClient.Chart c = yahoo.historyChart(sy.yahoo());
-                return new Fetched(c.candles(), new Quote(symbol, c.price(), c.tsMillis(), "Yahoo"));
-            }));
-        }
-        if (sy.stooq() != null && stooq.enabled()) sources.add(new Source("Stooq", () -> new Fetched(stooq.history(sy.stooq()), null)));
-        if (sy.fxBase() != null) {
-            sources.add(new Source("Frankfurter",
-                    () -> new Fetched(frankfurter.history(sy.fxBase(), sy.fxQuote()), null)));
-        }
-        for (Source s : sources) {
+        for (HistorySource src : historySources) {
+            if (!src.applies(sy)) continue;
             try {
-                Fetched got = s.fetch().get();
+                HistorySource.Fetched got = src.fetch(symbol, sy);
                 if (got.candles().size() >= MIN_BARS) {
-                    return realHistory(symbol, trim(got.candles(), bars), s.name(), got.lastQuote(), true);
+                    return realHistory(symbol, trim(got.candles(), bars), src.name(), got.lastQuote(), true);
                 }
-                log.warn("{}: histórico de {} com só {} barras", s.name(), symbol, got.candles().size());
+                log.warn("{}: histórico de {} com só {} barras", src.name(), symbol, got.candles().size());
             } catch (RuntimeException e) {
-                log.warn("{}: histórico de {} falhou ({})", s.name(), symbol, e.getMessage());
+                log.warn("{}: histórico de {} falhou ({})", src.name(), symbol, e.getMessage());
             }
         }
         try {

@@ -96,8 +96,9 @@ public class SecurityConfig implements WebMvcConfigurer {
                             @Value("${meridianwealth.auth.login-window-minutes:15}") long windowMinutes) {
         AuthService.Settings settings = new AuthService.Settings(Duration.ofMinutes(accessMinutes), Duration.ofDays(refreshDays), Duration.ofMinutes(demoMinutes),
                 maxUsers, maxDemo, demoEnabled, registrationEnabled);
-        return new AuthService(users, refresh, hasher, tokens, google, new LoginAttemptLimiter(maxFailures, Duration.ofMinutes(windowMinutes), utcClock),
-                new LoginAttemptLimiter(maxFailuresPerIp, Duration.ofMinutes(windowMinutes), utcClock), settings, utcClock);
+        AuthService.LoginLimiters limiters = new AuthService.LoginLimiters(new LoginAttemptLimiter(maxFailures, Duration.ofMinutes(windowMinutes), utcClock),
+                new LoginAttemptLimiter(maxFailuresPerIp, Duration.ofMinutes(windowMinutes), utcClock));
+        return new AuthService(users, refresh, hasher, tokens, google, limiters, settings, utcClock);
     }
 
     private static List<String> split(String csv) { return Arrays.stream(csv.split(",")).map(String::trim).filter(s -> !s.isEmpty()).toList(); }
