@@ -73,6 +73,7 @@ class MobileAndIvoryContractTest {
         assertThat(phone).contains("@media(max-width:700px){").contains("font-size:12px").contains(".sh-k{font-size:12px!important}");
         assertThat(phone).contains(".mk-pill,.mk-view,.mk-ranges button,.mk-btn,.sh-cmp,.fchip,.pf-o,.cs-step a,.cs-step button,.cs-btn{min-height:40px}").contains("select{min-height:40px}");
         assertThat(phone).as("o botão de glossário de 16 px ganha área de toque maior sem mudar o desenho").contains("button.gl::after{content:\"\";position:absolute;inset:-12px}");
+        assertThat(phone).as(".mute também é texto corrido maior que 12 px: o piso não pode encolhê-lo").doesNotContain(".mute{font-size").doesNotContain(",.mute,");
         assertThat(phone).contains(".acts a,.acts button{display:inline-flex;align-items:center;min-height:36px");
     }
 
