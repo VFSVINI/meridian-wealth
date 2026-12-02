@@ -6,6 +6,9 @@ Cada milestone fecha com uma tag `v0.<N>.0` e uma GitHub Release.
 
 ## [Não lançado]
 
+### Adicionado (documentação: página de contexto, Issue #131)
+- [`docs/CONTEXTO.md`](docs/CONTEXTO.md): leitura única de **como o sistema pensa**. Reúne, em ordem de importância, as decisões que mais pesam (dados reais e procedência, `BigDecimal` no dinheiro, arquitetura verificada por teste, livro de movimentações, segurança, resiliência dos provedores e a medição do próprio motor), o que cada uma custa, o que o sistema não faz e um mapa de leitura dos ADRs. Só cita o que já está nos ADRs e no README; nenhum código mudou.
+
 ### Adicionado (item #59: Pergunte à Academia)
 - Caixa **Pergunte à Academia** na página Academia: busca por palavras (BM25) nos 26 capítulos e no glossário, devolvendo até três trechos copiados do material, com a fonte e um link. **Recusa** pedido de recomendação ou previsão e diz **"não encontrei"** quando o material não cobre; sem IA, sem chave e sem custo. `GET /api/academy/ask`.
 - Avaliação no `mvn verify` com 45 perguntas rotuladas: acerto nos três primeiros 0,97, MRR 0,906 contra 0,811 de uma linha de base ingênua, recusa 8 de 8 e "não encontrei" 5 de 5. A falha conhecida (sinônimos) e a decisão de deixar os embeddings para depois estão no ADR 052.
