@@ -6,6 +6,10 @@ Cada milestone fecha com uma tag `v0.<N>.0` e uma GitHub Release.
 
 ## [Não lançado]
 
+### Adicionado (item #59: Pergunte à Academia)
+- Caixa **Pergunte à Academia** na página Academia: busca por palavras (BM25) nos 26 capítulos e no glossário, devolvendo até três trechos copiados do material, com a fonte e um link. **Recusa** pedido de recomendação ou previsão e diz **"não encontrei"** quando o material não cobre; sem IA, sem chave e sem custo. `GET /api/academy/ask`.
+- Avaliação no `mvn verify` com 45 perguntas rotuladas: acerto nos três primeiros 0,97, MRR 0,906 contra 0,811 de uma linha de base ingênua, recusa 8 de 8 e "não encontrei" 5 de 5. A falha conhecida (sinônimos) e a decisão de deixar os embeddings para depois estão no ADR 052.
+
 ### Adicionado (item #65: dados on-chain somente leitura)
 - Seção **Dados on-chain** na página Cripto: oferta das stablecoins em dólar (total, variação em 7 dias e as seis maiores, com variação de 24 h, 7 e 30 dias) e valor depositado (TVL) das oito maiores redes, lidos do DeFiLlama atrás de uma porta, com cache de 1 hora, último dado bom e "não informado" quando falta dado. Sem chave, sem carteira e sem operação (ADR 051). `GET /api/crypto/onchain`.
 
