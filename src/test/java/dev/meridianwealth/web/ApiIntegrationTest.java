@@ -417,6 +417,30 @@ class ApiIntegrationTest {
     }
 
     @SuppressWarnings("unchecked")
+    @Test void stressTestReportsMissingHistoryAsMissingNeverAsAGuessAndRefusesBadInput() {
+        var ok = rest.postForEntity("/api/stress", Map.of("positions", List.of(Map.of("symbol", "PETR4", "valueBrl", "10000"), Map.of("symbol", "NAO_EXISTE_XYZ", "valueBrl", "50"))), Map.class);
+        assertThat(ok.getStatusCode().value()).isEqualTo(200);
+        Map<String, Object> d = ok.getBody();
+        assertThat((String) d.get("disclaimer")).contains("retrato do passado, não uma previsão");
+        assertThat((List<String>) d.get("unknownSymbols")).containsExactly("NAO_EXISTE_XYZ");
+        List<Map<String, Object>> scenarios = (List<Map<String, Object>>) d.get("scenarios");
+        assertThat(scenarios).extracting(x -> x.get("id")).containsExactly("GFC_2008", "TAPER_2013", "JBS_2017", "COVID_2020", "JUROS_2022");
+        for (Map<String, Object> sc : scenarios) {
+            assertThat(((Number) sc.get("coveredPercent")).doubleValue()).as("sem fixture de série, nada entra e nada é estimado").isZero();
+            Map<String, Object> pos = ((List<Map<String, Object>>) sc.get("positions")).get(0);
+            assertThat(pos.get("returnPercent")).isNull();
+            assertThat(pos.get("missing")).isEqualTo("sem série histórica");
+            assertThat(pos.get("label")).isEqualTo("PETR4 · Petrobras PN");
+            assertThat(((List<?>) sc.get("references"))).hasSize(2);
+        }
+        assertThat(rest.postForEntity("/api/stress", Map.of("positions", List.of()), Map.class).getStatusCode().value()).isEqualTo(400);
+        assertThat(rest.postForEntity("/api/stress", Map.of("positions", List.of(Map.of("symbol", "PETR4", "valueBrl", "-1"))), Map.class).getStatusCode().value()).isEqualTo(400);
+        var none = rest.postForEntity("/api/stress", Map.of("positions", List.of(Map.of("symbol", "NAO_EXISTE_XYZ", "valueBrl", "10"))), Map.class);
+        assertThat(none.getStatusCode().value()).isEqualTo(400);
+        assertThat((String) none.getBody().get("error")).contains("Nenhum ativo conhecido");
+    }
+
+    @SuppressWarnings("unchecked")
     @Test void opportunitiesRadarReadsTheEngineMetricsAndPublishesItsRule() {
         Map<String, Object> d = rest.getForObject("/api/opportunities?profile=MODERATE&horizon=YEAR", Map.class);
         assertThat(d.get("profile")).isEqualTo("MODERATE");
