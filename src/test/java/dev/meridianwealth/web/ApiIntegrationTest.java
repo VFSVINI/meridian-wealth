@@ -441,6 +441,17 @@ class ApiIntegrationTest {
     }
 
     @SuppressWarnings("unchecked")
+    @Test void onChainAnswersReadOnlyWithNoticeAndNeverInventsWhenTheSourceIsMissing() {
+        Map<String, Object> d = rest.getForObject("/api/crypto/onchain", Map.class);
+        assertThat((String) d.get("notice")).contains("Somente leitura").contains("não é recomendação de investimento");
+        assertThat(d.get("source")).isEqualTo("DeFiLlama");
+        var missing = (java.util.List<String>) d.get("unavailable");
+        if (missing.contains("stablecoins")) assertThat(d.get("stablecoins")).isNull();
+        else assertThat(((Map<String, Object>) d.get("stablecoins")).get("top")).isNotNull();
+        if (missing.contains("chains")) assertThat(d.get("chains")).isNull();
+    }
+
+    @SuppressWarnings("unchecked")
     @Test void engineValidationAnswersAtOnceAndEitherComputingOrWithTheThreeHorizonsAndTheDisclaimer() throws Exception {
         Map<String, Object> d = null;
         for (int i = 0; i < 100; i++) {
