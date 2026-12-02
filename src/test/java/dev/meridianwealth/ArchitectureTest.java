@@ -2,11 +2,17 @@ package dev.meridianwealth;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
+import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.JavaModifier;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
+import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
+import com.tngtech.archunit.lang.ConditionEvents;
+import com.tngtech.archunit.lang.SimpleConditionEvent;
 
 /**
  * Regras executáveis do ADR 001 (hexagonal estrita) e do ADR 004 (dados 100% reais).
@@ -64,4 +70,45 @@ class ArchitectureTest {
     static final ArchRule monteCarloIsPureDomain = classes().that().resideInAPackage("dev.meridianwealth.domain.montecarlo..")
             .should().onlyDependOnClassesThat().resideInAnyPackage("dev.meridianwealth.domain.montecarlo..", "java..")
             .because("o motor de projeção é puro e reprodutível: só JDK e ele mesmo (ADR 020)");
+
+    /** Teto de métodos públicos de um caso de uso: passou disso, ele tem responsabilidades demais e vale quebrá-lo (item #57). */
+    static final int MAX_PUBLIC_METHODS_PER_SERVICE = 20;
+    /** Teto de parâmetros do construtor de classes do domínio e da aplicação (records e enums ficam de fora: o construtor é a lista de campos de um dado). */
+    static final int MAX_CONSTRUCTOR_PARAMETERS = 8;
+
+    private static ArchCondition<JavaClass> haveAtMostPublicMethods(int max) {
+        return new ArchCondition<>("ter no máximo " + max + " métodos públicos") {
+            @Override
+            public void check(JavaClass c, ConditionEvents events) {
+                long n = c.getMethods().stream().filter(m -> m.getModifiers().contains(JavaModifier.PUBLIC)).count();
+                events.add(new SimpleConditionEvent(c, n <= max, c.getName() + " tem " + n + " métodos públicos (teto " + max + ")"));
+            }
+        };
+    }
+
+    private static ArchCondition<JavaClass> haveConstructorsWithAtMostParameters(int max) {
+        return new ArchCondition<>("ter construtores com no máximo " + max + " parâmetros") {
+            @Override
+            public void check(JavaClass c, ConditionEvents events) {
+                int worst = c.getConstructors().stream().mapToInt(k -> k.getRawParameterTypes().size()).max().orElse(0);
+                events.add(new SimpleConditionEvent(c, worst <= max, c.getName() + " tem um construtor com " + worst + " parâmetros (teto " + max + ")"));
+            }
+        };
+    }
+
+    @ArchTest
+    static final ArchRule domainSubjectsHaveNoCycles = slices().matching("dev.meridianwealth.domain.(*)..").should().beFreeOfCycles()
+            .because("assuntos do domínio (carteira, risco, perfil...) não podem depender uns dos outros em círculo (item #57)");
+
+    @ArchTest
+    static final ArchRule applicationSubjectsHaveNoCycles = slices().matching("dev.meridianwealth.application.(auth|portfolio|privacy|risk)..").should().beFreeOfCycles()
+            .because("assuntos da aplicação não podem depender uns dos outros em círculo; o pacote port fica de fora porque as portas citam os tipos de cada assunto (item #57)");
+
+    @ArchTest
+    static final ArchRule servicesStayCohesive = classes().that().resideInAPackage(APPLICATION).and().haveSimpleNameEndingWith("Service").should(haveAtMostPublicMethods(MAX_PUBLIC_METHODS_PER_SERVICE))
+            .because("um caso de uso com métodos demais tem razões demais para mudar (item #57)");
+
+    @ArchTest
+    static final ArchRule constructorsStayShort = classes().that().resideInAnyPackage(DOMAIN, APPLICATION).and().areNotRecords().and().areNotEnums().should(haveConstructorsWithAtMostParameters(MAX_CONSTRUCTOR_PARAMETERS))
+            .because("construtor com muitos parâmetros é sinal de classe fazendo coisa demais (item #57)");
 }

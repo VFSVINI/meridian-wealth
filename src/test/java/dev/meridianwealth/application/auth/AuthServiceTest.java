@@ -66,8 +66,8 @@ class AuthServiceTest {
     }
 
     private AuthService service(boolean demo, boolean registration, int maxUsers, int maxDemo, int ipFailures) {
-        return new AuthService(users, refresh, countingHasher, tokens, google, new LoginAttemptLimiter(5, Duration.ofMinutes(15), clock),
-                new LoginAttemptLimiter(ipFailures, Duration.ofMinutes(15), clock),
+        return new AuthService(users, refresh, countingHasher, tokens, google,
+                new AuthService.LoginLimiters(new LoginAttemptLimiter(5, Duration.ofMinutes(15), clock), new LoginAttemptLimiter(ipFailures, Duration.ofMinutes(15), clock)),
                 new AuthService.Settings(Duration.ofMinutes(15), Duration.ofDays(7), Duration.ofMinutes(60), maxUsers, maxDemo, demo, registration), clock);
     }
 

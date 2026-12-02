@@ -57,16 +57,18 @@ public final class AuthService {
     private final Clock clock;
     private final String dummyHash;
 
+    /** Os dois limitadores de tentativas de login: um por e-mail e um por IP (agrupados para o construtor não passar de oito parâmetros). */
+    public record LoginLimiters(LoginAttemptLimiter email, LoginAttemptLimiter ip) {}
+
     public AuthService(UserStore users, RefreshTokenStore refreshTokens, PasswordHasher hasher, TokenService tokens,
-                       GoogleIdentityVerifier google, LoginAttemptLimiter emailLimiter, LoginAttemptLimiter ipLimiter, Settings settings,
-                       Clock clock) {
+                       GoogleIdentityVerifier google, LoginLimiters limiters, Settings settings, Clock clock) {
         this.users = users;
         this.refreshTokens = refreshTokens;
         this.hasher = hasher;
         this.tokens = tokens;
         this.google = google;
-        this.emailLimiter = emailLimiter;
-        this.ipLimiter = ipLimiter;
+        this.emailLimiter = limiters.email();
+        this.ipLimiter = limiters.ip();
         this.settings = settings;
         this.clock = clock;
         this.dummyHash = hasher.hash(tokens.newRefreshToken());

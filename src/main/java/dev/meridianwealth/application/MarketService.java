@@ -5,24 +5,19 @@ import dev.meridianwealth.application.port.FundamentalsPort;
 import dev.meridianwealth.application.port.MarketDataPort;
 import dev.meridianwealth.application.port.SignalStore;
 import dev.meridianwealth.domain.Assessment;
+import dev.meridianwealth.domain.BenchmarkAlignment;
 import dev.meridianwealth.domain.Candle;
 import dev.meridianwealth.domain.Freshness;
 import dev.meridianwealth.domain.Instrument;
 import dev.meridianwealth.domain.MacroSnapshot;
-import dev.meridianwealth.domain.Signal;
 import dev.meridianwealth.domain.TimingEngine;
 import java.lang.System.Logger.Level;
-import java.time.Duration;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Optional;
-import java.util.TreeMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -45,7 +40,6 @@ import java.util.concurrent.Future;
  */
 public class MarketService {
     private static final System.Logger LOG = System.getLogger(MarketService.class.getName());
-    private static final Duration BACKTEST_TTL = Duration.ofMinutes(10);
     private static final int HISTORY_BARS = 500;
     private static final int MAX_BARS = 1500;
     /** Ativos do catálogo acompanhados sob demanda (além do universo curado): limite de memória e de chamadas aos provedores. */
@@ -59,7 +53,6 @@ public class MarketService {
         long quoteTime;
         long nextUpdateAt;
         boolean open;
-        Signal lastSignal;
 
         Series(Instrument instrument) { this.instrument = instrument; }
 
@@ -82,16 +75,15 @@ public class MarketService {
     }
 
     private final MarketDataPort data;
-    private final SignalStore signals;
-    private final BacktestCache backtestCache;
+    private final SignalJournal journal;
+    private final CachedBacktests backtests;
     private final FundamentalsPort fundamentals;
-    private final BacktestService backtests;
-    private final TimingEngine engine = new TimingEngine();
+    private final TimingEngine engine;
     /** Estado mutável: só o escritor (sob {@code writeLock}) o toca. */
     private final Map<String, Series> series = new LinkedHashMap<>();
     private final Object writeLock = new Object();
     /** Símbolos acompanhados sob demanda, do mais antigo ao mais recente. Só o escritor (sob {@code writeLock}) o toca. */
-    private final java.util.LinkedHashSet<String> tracked = new java.util.LinkedHashSet<>();
+    private final TrackedSet tracked = new TrackedSet(MAX_TRACKED);
     /** Snapshot imutável publicado atomicamente; é o que as leituras enxergam. */
     private volatile Map<String, View> views = Map.of();
     private volatile MacroSnapshot macro = MacroSnapshot.unavailable();
@@ -99,11 +91,17 @@ public class MarketService {
     /** Cria o serviço com todos os ativos em {@link DataStatus#UNAVAILABLE}; chame {@link #loadHistories()}. */
     public MarketService(MarketDataPort data, SignalStore signals, BacktestCache backtestCache,
                          FundamentalsPort fundamentals, BacktestService backtests) {
+        this(data, signals, backtestCache, fundamentals, backtests, new TimingEngine());
+    }
+
+    /** O motor de timing chega pronto (dependência injetada): quem quiser outro conjunto de regras o passa aqui. */
+    public MarketService(MarketDataPort data, SignalStore signals, BacktestCache backtestCache,
+                         FundamentalsPort fundamentals, BacktestService backtests, TimingEngine engine) {
         this.data = data;
-        this.signals = signals;
-        this.backtestCache = backtestCache;
+        this.journal = new SignalJournal(signals);
+        this.backtests = new CachedBacktests(backtests, backtestCache);
         this.fundamentals = fundamentals;
-        this.backtests = backtests;
+        this.engine = engine;
         for (Instrument i : data.universe()) series.put(i.symbol(), new Series(i));
         synchronized (writeLock) {
             publish();
@@ -173,7 +171,7 @@ public class MarketService {
         View known = views.get(symbol);
         if (known != null) {
             synchronized (writeLock) {
-                if (tracked.remove(symbol)) tracked.add(symbol);   /* aberto de novo: passa a ser o mais recente */
+                tracked.touch(symbol);   /* aberto de novo: passa a ser o mais recente */
             }
             return known.instrument();
         }
@@ -188,11 +186,9 @@ public class MarketService {
                 Series s = new Series(inst);
                 install(s, symbol, h);
                 series.put(symbol, s);
-                tracked.add(symbol);
-                while (tracked.size() > MAX_TRACKED) {
-                    String oldest = tracked.iterator().next();
-                    tracked.remove(oldest);
-                    series.remove(oldest);
+                for (String evicted : tracked.add(symbol)) {
+                    series.remove(evicted);
+                    journal.forget(evicted);
                 }
                 publish();
             }
@@ -247,10 +243,10 @@ public class MarketService {
             published = publish();
             for (var e : published.entrySet()) {
                 View v = e.getValue();
-                if (v.assessment() != null) signalChange(series.get(e.getKey()), v.assessment()).ifPresent(changed::add);
+                if (v.assessment() != null) journal.change(v.assessment()).ifPresent(changed::add);
             }
         }
-        changed.forEach(this::saveSignal);
+        changed.forEach(journal::save);
         List<TickBatch.Tick> ticks = new ArrayList<>();
         published.forEach((sym, v) -> ticks.add(tick(sym, v, newBars.getOrDefault(sym, false))));
         return batch(ticks);
@@ -315,45 +311,7 @@ public class MarketService {
         if (bench == null) return null;
         Series b = series.get(bench);
         if (b == null || b == s || b.candles.isEmpty()) return null;
-        return alignedCloses(s, b);
-    }
-
-    /**
-     * Fechamentos do benchmark alinhados, um a um, às barras do ativo pela data local de cada bolsa.
-     * Dia sem barra no benchmark (feriado de uma das bolsas) herda o último fechamento anterior; datas
-     * anteriores à primeira barra do benchmark usam o primeiro fechamento disponível.
-     */
-    static double[] alignedCloses(Series asset, Series bench) {
-        TreeMap<LocalDate, Double> byDay = new TreeMap<>();
-        ZoneId benchZone = bench.instrument.exchange().zone();
-        for (Candle c : bench.candles) byDay.put(localDate(c.time(), benchZone), c.close());
-        ZoneId assetZone = asset.instrument.exchange().zone();
-        double first = bench.candles.get(0).close();
-        double[] out = new double[asset.candles.size()];
-        for (int i = 0; i < out.length; i++) {
-            Map.Entry<LocalDate, Double> e = byDay.floorEntry(localDate(asset.candles.get(i).time(), assetZone));
-            out[i] = e == null ? first : e.getValue();
-        }
-        return out;
-    }
-
-    private static LocalDate localDate(long epochMillis, ZoneId zone) {
-        return Instant.ofEpochMilli(epochMillis).atZone(zone).toLocalDate();
-    }
-
-    private static Optional<SignalRecord> signalChange(Series s, Assessment a) {
-        if (a.signal() == s.lastSignal) return Optional.empty();
-        s.lastSignal = a.signal();
-        return Optional.of(new SignalRecord(a.symbol(), System.currentTimeMillis(), a.score(), a.signal().name(),
-                a.phase().name(), a.regime().name(), a.confidence(), a.risk().name(), a.price()));
-    }
-
-    private void saveSignal(SignalRecord r) {
-        try {
-            signals.save(r);
-        } catch (RuntimeException e) {
-            LOG.log(Level.WARNING, "Banco: gravação do sinal de {0} falhou ({1})", r.symbol(), e.getMessage());
-        }
+        return BenchmarkAlignment.alignedCloses(s.candles, s.instrument.exchange().zone(), b.candles, b.instrument.exchange().zone());
     }
 
     public List<Candle> candles(String symbol, int limit) {
@@ -375,7 +333,7 @@ public class MarketService {
 
     public List<SignalRecord> signals(String symbol, int limit) {
         require(symbol);
-        return signals.recent(symbol, limit);
+        return journal.recent(symbol, limit);
     }
 
     public List<SourceView> sources() {
@@ -392,27 +350,7 @@ public class MarketService {
         View v = requireAssessable(symbol);
         int from = Math.max(0, v.candles().size() - bars);
         List<Candle> window = new ArrayList<>(v.candles().subList(from, v.candles().size()));
-        double risk = macro.riskFor(v.instrument().sector());
-        int perYear = v.instrument().periodsPerYear();
-        String key = backtestKey(symbol, buyScore, sellScore, bars, window, risk);
-        Optional<BacktestService.Result> hit = backtestCache.get(key);
-        if (hit.isPresent()) return hit.get();
-        BacktestService.Result r = backtests.run(window, buyScore, sellScore, risk, perYear);
-        backtestCache.put(key, r, BACKTEST_TTL);
-        return r;
-    }
-
-    /**
-     * Chave pela versão dos dados (dívida 4): parâmetros + tamanho da janela + horário e valor exato
-     * da última barra + risco macro aplicado. Muda somente quando o resultado pode mudar, em vez de
-     * expirar a cada 30 s e gerar recomputações em rajada.
-     */
-    static String backtestKey(String symbol, int buyScore, int sellScore, int bars, List<Candle> window,
-                              double risk) {
-        Candle last = window.get(window.size() - 1);
-        return "bt:" + symbol + ":" + buyScore + ":" + sellScore + ":" + bars + ":" + window.size() + ":"
-                + last.time() + ":" + Long.toHexString(Double.doubleToLongBits(last.close())) + ":"
-                + Long.toHexString(Double.doubleToLongBits(risk));
+        return backtests.run(symbol, window, buyScore, sellScore, bars, macro.riskFor(v.instrument().sector()), v.instrument().periodsPerYear());
     }
 
     private View require(String symbol) {
