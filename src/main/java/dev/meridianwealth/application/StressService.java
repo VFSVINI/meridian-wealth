@@ -15,7 +15,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.Collections;
 
 /**
  * Aplica os cenários históricos à carteira informada. O passado não muda: a série de cada ativo (de antes da primeira janela até depois da última) é buscada uma vez e guardada
@@ -23,6 +23,9 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class StressService {
     public static final int MAX_POSITIONS = 30;
+    /** Séries guardadas (a mais antiga sai primeiro): cada uma tem cerca de 3.500 pregões, e o catálogo tem milhares de símbolos que um visitante poderia pedir um a um. */
+    static final int MAX_CACHED_SERIES = 150;
+    static final int MAX_REMEMBERED_MISSES = 1000;
     static final Duration MISS_TTL = Duration.ofMinutes(10);
     /** Referências mostradas junto com cada cenário: o índice dos EUA (em dólar) e o Ibovespa (em reais). */
     static final String US_INDEX = "SPY";
@@ -39,13 +42,22 @@ public class StressService {
 
     private final HistoricalPricePort port;
     private final Clock clock;
-    private final Map<String, Series> good = new ConcurrentHashMap<>();
-    private final Map<String, Instant> missUntil = new ConcurrentHashMap<>();
+    private final Map<String, Series> good = lru(MAX_CACHED_SERIES);
+    private final Map<String, Instant> missUntil = lru(MAX_REMEMBERED_MISSES);
 
     public StressService(HistoricalPricePort port, Clock clock) {
         this.port = port;
         this.clock = clock;
     }
+
+    private static <V> Map<String, V> lru(int max) {
+        return Collections.synchronizedMap(new LinkedHashMap<String, V>(16, 0.75f, true) {
+            @Override
+            protected boolean removeEldestEntry(Map.Entry<String, V> eldest) { return size() > max; }
+        });
+    }
+
+    int cachedSeries() { return good.size(); }
 
     private static LocalDate spanFrom() { return StressTest.SCENARIOS.stream().map(Scenario::from).min(LocalDate::compareTo).orElseThrow().minusDays(14); }
 
