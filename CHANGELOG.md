@@ -6,6 +6,11 @@ Cada milestone fecha com uma tag `v0.<N>.0` e uma GitHub Release.
 
 ## [Não lançado]
 
+### Adicionado (item #58: validação do motor)
+- **Validação do motor** ("A nota do motor ordenou o que veio depois?"), sem IA e sem custo: refaz a nota de cada dia do histórico real de cada ativo (só com as barras até o dia, sem vazamento do futuro) e mede a correlação de postos com o retorno das 5, 20 e 60 barras seguintes, com **intervalo de 95% por bootstrap em blocos** (semente fixa), taxa de acerto por faixa de nota contra a média geral, e a estratégia da nota contra comprar e segurar com custo por troca.
+- O veredito é conservador e dito sem eufemismo: relação positiva, **sem evidência**, relação inversa ou amostra pequena. Na primeira medição real, a nota teve relação levemente inversa em 5 e 20 barras e nenhuma evidência em 60 (ADR 049).
+- Ativo com salto de mais de 50% numa barra (provável desdobramento sem ajuste na fonte, como o XPML11) fica de fora, com o motivo na tela. `GET /api/validation` calcula em segundo plano e guarda por 1 hora.
+
 ### Alterado (item #57, Milestone 9: qualidade de código; nenhum comportamento mudou)
 - O `MarketService` foi dividido por responsabilidade: o conjunto de ativos acompanhados com teto (`TrackedSet`), o diário de sinais (`SignalJournal`), o backtest com cache pela versão dos dados (`CachedBacktests`) e o alinhamento do benchmark por data local de cada bolsa (`BenchmarkAlignment`, no domínio). A API pública é a mesma; os testes do serviço passaram sem alteração.
 - O motor de timing é injetado; as fontes de histórico (brapi, Yahoo, Stooq, Frankfurter) viraram estratégias numa lista ordenada (`HistorySource`); o construtor do `AuthService` ficou com oito parâmetros (`LoginLimiters`).
