@@ -143,4 +143,21 @@ class StressServiceTest {
         for (int i = 0; i < StressService.MAX_POSITIONS; i++) exactly.add(new StressService.Position("PETR4", 10));
         assertThat(s.run(exactly).scenarios()).as("o limite é inclusivo, e iguais se juntam").hasSize(5);
     }
+
+    @Test void theSeriesCacheIsBoundedSoAVisitorCannotFillTheMemoryWithOneSymbolAfterAnother() {
+        FakePort p = port();
+        for (int i = 0; i < StressService.MAX_CACHED_SERIES + 40; i++) {
+            p.data.put("S" + i, series(10, 1.001));
+            p.currency.put("S" + i, "BRL");
+        }
+        StressService s = new StressService(p, new MutableClock(NOW));
+        for (int i = 0; i < StressService.MAX_CACHED_SERIES + 40; i++) s.run(List.of(new StressService.Position("S" + i, 10)));
+        assertThat(s.cachedSeries()).isEqualTo(StressService.MAX_CACHED_SERIES);
+        int before = p.calls.get("S0");
+        s.run(List.of(new StressService.Position("S0", 10)));
+        assertThat(p.calls.get("S0")).as("a mais antiga saiu do cache e volta a ser buscada").isEqualTo(before + 1);
+        int recent = p.calls.get("S" + (StressService.MAX_CACHED_SERIES + 39));
+        s.run(List.of(new StressService.Position("S" + (StressService.MAX_CACHED_SERIES + 39), 10)));
+        assertThat(p.calls.get("S" + (StressService.MAX_CACHED_SERIES + 39))).as("a recente continua guardada").isEqualTo(recent);
+    }
 }
