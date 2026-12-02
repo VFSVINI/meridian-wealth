@@ -52,3 +52,4 @@ ADRs aceitos não são reescritos; uma mudança de rumo gera um ADR novo que sub
 | [045](045-infraestrutura-como-codigo-e-comparacao-de-nuvens.md) | Infraestrutura como código sem aplicar e comparação de nuvens | Aceito | 2026-11-28 |
 | [046](046-radar-de-janelas-por-perfil-com-regra-publicada.md) | Radar de janelas por perfil, com a regra publicada | Aceito | 2026-11-30 |
 | [047](047-stress-test-com-cenarios-historicos-reais.md) | Stress test com cenários históricos reais | Aceito | 2026-12-01 |
+| [048](048-solid-so-onde-doi-e-regras-de-arquitetura.md) | SOLID só onde dói, e as regras que travam o resultado | Aceito | 2026-12-01 |
