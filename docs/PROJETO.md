@@ -125,7 +125,7 @@ Aberto em 2026-11-24. O dono achou o site no ar com informação demais e telas 
 - [x] **#53** (Issue #101, ADR 041) Mapa de ativos (Mundo e Brasil), Risco (Monte Carlo com paisagem de probabilidades), Simulador pré-ordem ("órbita da carteira") e Saúde dos dados ("constelação de fontes").
 - [x] **#54** (Issue #106, ADR 042) Cripto 24h com dado real: ao vivo, sistema de moedas, relógio de 24 horas, participação no volume, medo e ganância e tabela de 12 moedas, só com fonte conectada.
 - [x] **#55** (Issue #115, ADR 046) Oportunidades por perfil: radar de janelas por perfil e horizonte, com seis fatores de preço e risco do motor, teto de volatilidade por perfil e a regra publicada; leitura de condições, nunca previsão.
-- [ ] **#56** Celular e Ivory de todas as páginas, estados de primeira classe, e as telas da série anterior que o Cosmos não redesenhou (Radar de relatórios, Stress test, Alertas e calendário, Configurações, Onboarding), absorvendo o #35.
+- [ ] **#56** Celular e Ivory de todas as páginas, estados de primeira classe, e as telas da série anterior que o Cosmos não redesenhou (Radar de relatórios, Stress test, Alertas e calendário, Configurações, Onboarding), absorvendo o #35. **Parte 1 feita (Issue #117): auditoria automatizada em 390 px e no Ivory de todas as páginas, com as correções.** Faltam as telas que ainda não existem (Stress test #35, Alertas e calendário, Configurações, Onboarding) e a releitura visual do Radar de relatórios.
 O catálogo de ativos (**#33**) segue como prioridade em paralelo: sem ele a busca do protótipo não cobre tudo o que é negociado.
 
 ### Milestone 9 — Qualidade de código, validação do motor e IA

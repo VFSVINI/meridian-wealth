@@ -6,6 +6,12 @@ Cada milestone fecha com uma tag `v0.<N>.0` e uma GitHub Release.
 
 ## [Não lançado]
 
+### Corrigido (item #56, parte 1: celular e Ivory)
+- **Auditoria automatizada** das 19 páginas em 390 px e nos dois temas (rolagem horizontal, tamanho do texto, alvos de toque e contraste calculado sobre o fundo real). Nenhuma página rola de lado no celular.
+- **Ivory:** o botão dourado tinha texto claro sobre dourado claro (contraste 3,4); o degradê ficou mais escuro (4,7 a 6,8). A palavra em destaque do título do Início quase sumia no fundo claro. Os blocos recolhíveis ("Gráficos detalhados", "Como calculamos"), a nota do mapa, os botões de contorno e os rótulos do gráfico de juros tinham fundo escuro fixo e engoliam o texto: agora usam o fundo do tema. Todas as páginas passam com contraste de 4,5 ou mais.
+- **Celular:** piso de 12 px nos rótulos que tinham 10 a 11 px, alvos de toque de 36 a 40 px (pílulas, filtros, botões da tabela, campos) e área de toque maior no botão de glossário de 16 px, sem mudar o desenho; no radar de Oportunidades, o título do eixo não sobrepõe mais os números.
+- Um teste de contrato faz a conta de contraste dos tokens do Ivory e trava o piso de texto e de toque do celular.
+
 ### Adicionado (item #55, Milestone 8: Cosmos)
 - **Oportunidades por perfil**: "Quais ativos estão numa boa janela para o meu perfil?", com filtros de perfil (conservador a agressivo), horizonte (curto prazo, cerca de 1 ano, longo prazo) e classe; **radar de janelas** (volatilidade na horizontal, nota de hoje na vertical, faixas favorável, observar e aguardar, e a região fora do perfil), detalhe do ativo com os seis fatores e seus pesos, cartões das melhores janelas e "Como calculamos" com a regra inteira.
 - `GET /api/opportunities?profile=&horizon=`: a nota (média ponderada de seis fatores de preço e risco do motor), o veredito, o teto de volatilidade do perfil e a regra publicada. Leitura de condições, nunca previsão nem recomendação; índices e ativos sem dado suficiente ficam de fora.
