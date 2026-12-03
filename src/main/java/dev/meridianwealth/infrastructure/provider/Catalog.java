@@ -100,6 +100,46 @@ public final class Catalog {
         return out;
     }
 
+    /**
+     * Lista para navegar: filtra por classe e bolsa (valores exatos) e por um texto no símbolo ou no nome, sem acento nem caixa. Ordem fixa: B3 antes (é o mercado do dono do projeto)
+     * e depois o símbolo. Só dado de cadastro; nenhum preço.
+     */
+    public static List<Entry> browse(String query, String assetClass, String exchange) {
+        String q = fold(query == null ? "" : query.trim());
+        boolean byClass = assetClass != null && !assetClass.isBlank(), byExchange = exchange != null && !exchange.isBlank();
+        List<Row> out = new ArrayList<>();
+        for (Row r : ROWS) {
+            if (byClass && !r.assetClass().equals(assetClass)) continue;
+            if (byExchange && !r.exchange().name().equals(exchange)) continue;
+            if (!q.isEmpty() && !r.folded().contains(q)) continue;
+            out.add(r);
+        }
+        out.sort((a, b) -> a.exchange() == b.exchange() ? a.symbol().compareTo(b.symbol()) : a.exchange() == Exchange.B3 ? -1 : 1);
+        List<Entry> entries = new ArrayList<>(out.size());
+        for (Row r : out) entries.add(entry(r));
+        return entries;
+    }
+
+    /** Quantos ativos há em cada classe, do maior para o menor. */
+    public static Map<String, Integer> classCounts() {
+        Map<String, Integer> m = new HashMap<>();
+        for (Row r : ROWS) m.merge(r.assetClass(), 1, Integer::sum);
+        return sortedByCount(m);
+    }
+
+    /** Quantos ativos há em cada bolsa, do maior para o menor. */
+    public static Map<String, Integer> exchangeCounts() {
+        Map<String, Integer> m = new HashMap<>();
+        for (Row r : ROWS) m.merge(r.exchange().name(), 1, Integer::sum);
+        return sortedByCount(m);
+    }
+
+    private static Map<String, Integer> sortedByCount(Map<String, Integer> m) {
+        Map<String, Integer> out = new java.util.LinkedHashMap<>();
+        m.entrySet().stream().sorted((a, b) -> b.getValue().equals(a.getValue()) ? a.getKey().compareTo(b.getKey()) : b.getValue() - a.getValue()).forEach(e -> out.put(e.getKey(), e.getValue()));
+        return out;
+    }
+
     private static Entry entry(Row r) {
         boolean b3 = r.exchange() == Exchange.B3;
         /* benchmark da força relativa: ações usam o índice do próprio mercado; fundos e ETFs ficam sem benchmark (como os FIIs do universo curado) */

@@ -79,19 +79,29 @@
     </section>
 
     <section class="page" data-page="mercados" hidden>
-      <div class="ph"><p class="eyebrow">Mercados</p><h1>Como estão os mercados agora?</h1><p class="lede" id="mkLede">Um ativo em destaque troca sozinho a cada 7 segundos. Escolha qualquer um na lista para ver o gráfico e a leitura dele. Qualquer ativo negociado na B3 ou nos EUA abre pela busca do topo (Ctrl K).</p></div>
+      <div class="ph"><p class="eyebrow">Mercados</p><h1>Como estão os mercados agora?</h1><p class="lede" id="mkLede">Escolha um ativo na lista para ver o gráfico e a leitura dele. Qualquer ativo negociado na B3 ou nos EUA abre pela busca do topo (Ctrl K), e na visão Catálogo você navega por todos os ativos negociados.</p></div>
       <label class="mk-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Buscar por símbolo ou nome (PETR4, Bitcoin, dólar...)" aria-label="Filtrar os ativos acompanhados"></label>
       <div class="mk-pills" id="mkPills" role="group" aria-label="Classe do ativo"></div>
-      <div class="mk-views" role="group" aria-label="Forma de ver os ativos"><button type="button" class="mk-view" data-mkv="lista" aria-pressed="true">Lista</button><button type="button" class="mk-view" data-mkv="tabela" aria-pressed="false">Tabela</button><button type="button" class="mk-view" data-mkv="mapa" aria-pressed="false">Mapa</button></div>
+      <div class="mk-views" role="group" aria-label="Forma de ver os ativos"><button type="button" class="mk-view" data-mkv="lista" aria-pressed="true">Lista</button><button type="button" class="mk-view" data-mkv="tabela" aria-pressed="false">Tabela</button><button type="button" class="mk-view" data-mkv="mapa" aria-pressed="false">Mapa</button><button type="button" class="mk-view" data-mkv="catalogo" aria-pressed="false">Catálogo</button></div>
       <div id="mkLista" class="mk-split">
         <div class="mk-list"><div class="mk-list-h"><b id="mkCount">—</b><span>toque para ver o gráfico</span></div><ul id="mkItems" class="mk-items"></ul></div>
         <div class="mk-side">
-          <div class="mk-auto"><span class="mk-auto-tag" id="mkAutoTag"><i></i>Destaque automático</span><span class="mk-auto-txt" id="mkAutoTxt">Troca a cada 7 segundos</span><button type="button" id="mkPause" class="mk-btn">Pausar troca</button></div>
+          <div class="mk-auto"><span class="mk-auto-tag" id="mkAutoTag"><i></i>Destaque automático</span><span class="mk-auto-txt" id="mkAutoTxt"></span><button type="button" id="mkPause" class="mk-btn">Pausar troca</button></div>
           <div class="mk-prog" aria-hidden="true"><i id="mkProg"></i></div>
           <div class="mk-detail" id="mkDetail"><span class="skel"></span></div>
         </div>
       </div>
       <div id="mkTabela" hidden><div class="card"><table><thead><tr><th>Ativo</th><th class="n">Preço</th><th class="n">Barra</th><th>Sinal</th></tr></thead><tbody id="list"></tbody></table></div></div>
+      <div id="mkCatalogo" hidden>
+        <div class="card ct-card"><h2>Catálogo de ativos negociados</h2>
+          <div class="ct-filters"><label class="ct-f"><span>Buscar</span><input id="ctQ" type="search" maxlength="60" autocomplete="off" placeholder="símbolo ou nome (ex.: Itaú, AAPL, fundo)"></label>
+            <label class="ct-f"><span>Classe</span><select id="ctCls"><option value="">Todas as classes</option></select></label>
+            <label class="ct-f"><span>Bolsa</span><select id="ctEx"><option value="">Todas as bolsas</option></select></label></div>
+          <p class="src" id="ctSum" aria-live="polite"></p>
+          <ul class="ct-list" id="ctList"><li><span class="skel"></span></li></ul>
+          <div class="ct-pager" id="ctPager"></div>
+          <p class="src">A lista traz só o cadastro do ativo. A cotação e o sinal aparecem quando você abre um ativo, que passa a ser acompanhado. Ativos sem dado real disponível dizem isso em vez de mostrar números.</p></div>
+      </div>
       <div id="mkMapa" hidden>
       <div class="card globe-card"><h2>Pregões agora <span class="src" style="text-transform:none;letter-spacing:0;margin-left:auto">Estado calculado no servidor, com os feriados oficiais</span></h2>
         <div class="globe-grid">
@@ -547,6 +557,7 @@
 <script src="/fx.js"></script>
 <script src="/app.js"></script>
 <script src="/mercados.js"></script>
+<script src="/catalogo.js"></script>
 <script src="/ativo.js"></script>
 <script src="/academia.js"></script>
 <script src="/pergunte.js"></script>

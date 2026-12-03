@@ -163,7 +163,7 @@
     const can = !reduced.matches;
     $('#mkPause').hidden = !can;
     $('#mkAutoTag').classList.toggle('off', !MK.auto || !can);
-    $('#mkAutoTxt').textContent = !can ? 'Escolha um ativo na lista' : MK.auto ? 'Troca a cada 7 segundos' : 'Troca pausada';
+    $('#mkAutoTxt').textContent = !can ? 'Escolha um ativo na lista' : MK.auto ? '' : 'Troca pausada';
     $('#mkPause').textContent = MK.auto ? 'Pausar troca' : 'Retomar troca';
   }
   function feature(sym, fromUser) {
@@ -200,8 +200,11 @@
   }
   function setView(v) {
     MK.view = v;
-    ['lista', 'tabela', 'mapa'].forEach(k => { const el = document.getElementById('mk' + k[0].toUpperCase() + k.slice(1)); if (el) el.hidden = k !== v; });
+    ['lista', 'tabela', 'mapa', 'catalogo'].forEach(k => { const el = document.getElementById('mk' + k[0].toUpperCase() + k.slice(1)); if (el) el.hidden = k !== v; });
     document.querySelectorAll('[data-mkv]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mkv === v)));
+    const searchRow = document.querySelector('.mk-search'), pillRow = $('#mkPills');
+    if (searchRow) searchRow.hidden = v === 'catalogo';
+    if (pillRow) pillRow.hidden = v === 'catalogo';
     progress(v === 'lista' && MK.auto && !reduced.matches);
     render();
   }

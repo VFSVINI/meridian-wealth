@@ -459,6 +459,20 @@ class ApiIntegrationTest {
     }
 
     @SuppressWarnings("unchecked")
+    @Test void browseTheCatalogPagesFiltersAndRejectsBadPaging() {
+        Map<String, Object> d = rest.getForObject("/api/catalog/browse?size=20", Map.class);
+        assertThat((Integer) d.get("total")).isGreaterThan(10_000);
+        assertThat((java.util.List<?>) d.get("items")).hasSize(20);
+        assertThat((String) d.get("notice")).contains("só o cadastro");
+        Map<String, Object> etf = rest.getForObject("/api/catalog/browse?cls=ETF&exchange=B3&size=10", Map.class);
+        for (Map<String, Object> i : (java.util.List<Map<String, Object>>) etf.get("items")) assertThat(i.get("assetClass")).isEqualTo("ETF");
+        Map<String, Object> petr = rest.getForObject("/api/catalog/browse?q=PETR4", Map.class);
+        assertThat(((java.util.List<Map<String, Object>>) petr.get("items")).stream().anyMatch(i -> "PETR4".equals(i.get("symbol")) && Boolean.TRUE.equals(i.get("tracked")))).isTrue();
+        assertThat(rest.getForEntity("/api/catalog/browse?size=5", Map.class).getStatusCode().value()).isEqualTo(400);
+        assertThat(rest.getForEntity("/api/catalog/browse?page=-1", Map.class).getStatusCode().value()).isEqualTo(400);
+    }
+
+    @SuppressWarnings("unchecked")
     @Test void forecastGivesBandsAndCalibrationLabelledAsProjectionAndRejectsUnknownAssets() {
         var unknown = rest.getForEntity("/api/forecast/NAO_EXISTE_XYZ", Map.class);
         assertThat(unknown.getStatusCode().value()).isEqualTo(404);
