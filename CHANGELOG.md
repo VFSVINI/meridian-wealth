@@ -9,6 +9,13 @@ Cada milestone fecha com uma tag `v0.<N>.0` e uma GitHub Release.
 ### Adicionado (documentação: página de contexto, Issue #131)
 - [`docs/CONTEXTO.md`](docs/CONTEXTO.md): leitura única de **como o sistema pensa**. Reúne, em ordem de importância, as decisões que mais pesam (dados reais e procedência, `BigDecimal` no dinheiro, arquitetura verificada por teste, livro de movimentações, segurança, resiliência dos provedores e a medição do próprio motor), o que cada uma custa, o que o sistema não faz e um mapa de leitura dos ADRs. Só cita o que já está nos ADRs e no README; nenhum código mudou.
 
+### Adicionado (Issue #139: projeção probabilística)
+- Página **Projeção probabilística**: para um ativo, faixas de cenários do retorno em 5, 20 e 60 barras (percentis 10, 25, 50, 75 e 90), tiradas da distribuição histórica de retornos do próprio ativo, **centradas em zero** (a tendência passada não é extrapolada), rotuladas "projeção, não promessa". `GET /api/forecast/{ativo}`.
+- **Teste de calibração** publicado na própria tela: caminhando no tempo, só com dados até cada data, o intervalo de 80% continha o retorno realizado em 76% dos casos em 5 barras (calibrada), 73% em 20 (estreita demais) e 57% em 60 (estreita demais). A projeção subestima o risco em horizontes longos, e a tela diz isso (ADR 056).
+
+### Alterado
+- Texto de boas-vindas e do cartão "Não executa ordens" da página inicial: o sistema não envia ordens à corretora, mas **registra** as operações do usuário na carteira (preço médio, resultado e imposto), e agora isso está dito com todas as letras.
+
 ### Adicionado (item #60: Pergunte aos dados)
 - Página **Pergunte aos dados**: um agente sem IA que lê a pergunta por regras publicadas, chama as ferramentas que o sistema já tem (sinal e cotação de um ativo; Selic, CDI, IPCA e dólar PTAX do Banco Central) e mostra **as consultas feitas, com a fonte e o horário de cada número**. Recusa pedido de recomendação, diz quando não tem ferramenta para a pergunta e escreve "não informado" quando a fonte não trouxe o dado. Não calcula nada novo nem prevê. A carteira do usuário não é ferramenta (ADR 055). `GET /api/agent/ask`.
 
