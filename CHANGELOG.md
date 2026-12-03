@@ -9,6 +9,12 @@ Cada milestone fecha com uma tag `v0.<N>.0` e uma GitHub Release.
 ### Adicionado (documentação: página de contexto, Issue #131)
 - [`docs/CONTEXTO.md`](docs/CONTEXTO.md): leitura única de **como o sistema pensa**. Reúne, em ordem de importância, as decisões que mais pesam (dados reais e procedência, `BigDecimal` no dinheiro, arquitetura verificada por teste, livro de movimentações, segurança, resiliência dos provedores e a medição do próprio motor), o que cada uma custa, o que o sistema não faz e um mapa de leitura dos ADRs. Só cita o que já está nos ADRs e no README; nenhum código mudou.
 
+### Alterado (Issue #145: Minha Carteira mais simples)
+- **Minha posição total** no topo da Visão geral: quanto está **hoje**, quanto foi **investido** e quanto **cresceu ou diminuiu** (em reais e em percentual). Soma só as posições com cotação e custo em reais ao mesmo tempo, e o texto diz quantas entraram; as outras ficam como "não informado".
+- Tabela de posições com a coluna **Investido**, **Valor hoje**, **Cresceu ou diminuiu** por ativo e uma linha de **Total**.
+- Botões em português simples: **Comprar**, **Vender**, **Editar** (corrige quantidade e preço médio) e **Excluir** (tira da carteira sem registrar venda; o registro fica no livro como baixa), cada um com a explicação do que faz.
+- **Câmbio automático**: em ativos em dólar, a caixa "Usar o dólar oficial do dia (PTAX do Banco Central)" já vem marcada; o campo para informar o dólar pago só aparece se você desmarcar.
+
 ### Alterado (Issue #143: tema escuro único)
 - O site é **só escuro**, como definido no produto: saíram o botão de tema claro da barra superior, a escolha de tema e a opção "Reduzir movimento" de Configurações. Qualquer escolha antiga guardada no navegador é descartada. (O sistema continua respeitando o pedido de movimento reduzido do próprio sistema operacional, por acessibilidade.)
 - As caixas "Pergunte à Academia" e "Pergunte aos dados" passaram a distinguir limite de uso, servidor acordando (plano gratuito) e pergunta inválida, com uma nova tentativa automática, em vez da mensagem única "não foi possível".

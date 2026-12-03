@@ -131,11 +131,19 @@ function renderPosMap(s){
     return `<div class="ct-tile" role="listitem" style="left:${r.x.toFixed(2)}%;top:${r.y.toFixed(2)}%;width:${r.w.toFixed(2)}%;height:${r.h.toFixed(2)}%;--c:${cosCol(cat)}" title="${esc(p.symbol||p.label)}: ${f(r.v*100,1)}%"><b>${esc(p.symbol||p.label)}</b><span>${f(r.v*100,0)}%</span></div>`}).join('')}</div>`;
 }
 function renderKpis(s){
-  const withPnl=s.positions.filter(l=>l.unrealizedPnlBrl!=null),pnl=withPnl.reduce((a,l)=>a+Number(l.unrealizedPnlBrl),0),cost=withPnl.length===s.positions.length?Number(s.totalCostBasisBrl||0):0;
+  /* o ganho ou a perda total soma só as posições que têm, ao mesmo tempo, custo e valor em reais; as outras ficam fora e o texto diz quantas são */
+  const priced=s.positions.filter(l=>l.unrealizedPnlBrl!=null&&l.costBasisBrl!=null&&l.currentValueBrl!=null);
+  const cost=priced.reduce((a,l)=>a+Number(l.costBasisBrl),0),value=priced.reduce((a,l)=>a+Number(l.currentValueBrl),0),pnl=value-cost,pct=cost>0?pnl/cost*100:null;
   const sells=CT.entries.filter(e=>e.entryType==='SELL'&&e.realizedPnlBrl!=null),real=sells.reduce((a,e)=>a+Number(e.realizedPnlBrl),0);
   const k=(t,v,sub)=>`<article class="ct-kpi"><p>${t}</p><b class="num">${v}</b><small>${sub}</small></article>`;
-  $('#ctKpis').innerHTML=k('Patrimônio total',s.positions.length?BRL(s.totalCurrentValueBrl):NI,'soma das posições ao preço de fechamento')
-    +k('Resultado não realizado',withPnl.length?`<span class="${pnl>=0?'up':'dn'}">${signed(pnl,BRL)}</span>`:NI,withPnl.length&&cost>0?`${signed(pnl/cost*100,v=>f(v,1)+'%')} sobre o custo`:'sem cotação para medir')
+  const part=priced.length<s.positions.length;
+  const hero=!s.positions.length?'':priced.length?`<article class="ct-hero" aria-label="Minha posição total">
+    <p class="ct-hero-t">Minha posição total</p>
+    <div class="ct-hero-g"><div><span>Hoje</span><b class="num">${BRL(value)}</b></div><div><span>Investido</span><b class="num">${BRL(cost)}</b></div>
+    <div class="${pnl>=0?'up':'dn'}"><span>${pnl>=0?'Cresceu':'Diminuiu'}</span><b class="num">${signed(pnl,BRL)}${pct!=null?' · '+signed(pct,v=>f(v,1)+'%'):''}</b></div></div>
+    <small>${part?`Considera ${priced.length} de ${s.positions.length} posições (as outras estão sem cotação ou sem custo em reais: <span class="gap">não informado</span>). `:''}Compara o valor de hoje com o que você investiu, ativo por ativo, na aba Posições.</small></article>`
+    :`<article class="ct-hero"><p class="ct-hero-t">Minha posição total</p><p class="mute">Ainda não dá para medir quanto cresceu: nenhuma posição tem cotação e custo em reais ao mesmo tempo (<span class="gap">não informado</span>).</p></article>`;
+  $('#ctKpis').innerHTML=hero+k('Patrimônio total',s.positions.length?BRL(s.totalCurrentValueBrl):NI,'soma das posições ao preço de fechamento')
     +k('Resultado realizado',sells.length?`<span class="${real>=0?'up':'dn'}">${signed(real,BRL)}</span>`:BRL(0),sells.length?(CT.entries.length>=200?'das vendas entre os 200 últimos lançamentos':'das vendas registradas'):'nenhuma venda registrada');
 }
 function disposeChart(id){if(CT.charts[id]){CT.charts[id].dispose();delete CT.charts[id]}}
@@ -164,17 +172,22 @@ function priceCell(l){
   return `<div class="src">${esc(p.source)} · ${esc(p.freshness)}${p.stale?' <span class="fresh dn">desatualizada</span>':''}</div>`;
 }
 function renderPositions(s){
+  const priced=s.positions.filter(l=>l.unrealizedPnlBrl!=null&&l.costBasisBrl!=null&&l.currentValueBrl!=null);
+  const tc=priced.reduce((a,l)=>a+Number(l.costBasisBrl),0),tv=priced.reduce((a,l)=>a+Number(l.currentValueBrl),0),tp=tv-tc;
+  const foot=priced.length>1?`<tfoot><tr class="ct-total"><td><b>Total</b><div class="src">${priced.length} posições com cotação e custo em reais</div></td><td></td><td></td><td class="n">${BRL(tc)}</td><td class="n">${BRL(tv)}</td>
+    <td class="n"><span class="${tp>=0?'up':'dn'}">${signed(tp,BRL)}</span>${tc>0?`<div class="src">${signed(tp/tc*100,v=>f(v,1)+'%')}</div>`:''}</td><td class="n"></td><td></td></tr></tfoot>`:'';
   const body=s.positions.length?weights().map(({l,w})=>{
     const p=l.position;
     const res=l.unrealizedPnlBrl!=null?`<span class="${Number(l.unrealizedPnlBrl)>=0?'up':'dn'}">${signed(l.unrealizedPnlBrl,BRL)}</span>${l.unrealizedPnlPercentBrl!=null?`<div class="src">${signed(l.unrealizedPnlPercentBrl,v=>f(v,1)+'%')}</div>`:''}`:NI;
     return `<tr><td><b>${esc(p.symbol||p.label)}</b><div class="src">${esc(p.typeLabel)}${p.symbol&&p.label&&p.label!==p.symbol?' · '+esc(p.label.replace(p.symbol+' · ','')):''}</div></td>
       <td class="n">${f(p.quantity,Number(p.quantity)%1?4:0)}</td><td class="n">${ccy(p.currency)}${f(p.averagePrice,2)}${p.currency==='USD'&&p.averageCostBrl!=null?`<div class="src">custo ${BRL(p.averageCostBrl)}</div>`:p.currency==='USD'?`<div class="src">custo em R$ ${NI}</div>`:''}</td>
+      <td class="n">${l.costBasisBrl!=null?BRL(l.costBasisBrl):NI}</td>
       <td class="n">${l.currentValueBrl!=null?BRL(l.currentValueBrl):NI}${l.basis==='COST'?'<div class="src">a custo</div>':''}${priceCell(l)}</td>
       <td class="n">${res}</td><td class="n">${w!=null?pc(w,2):NI}</td>
-      <td class="acts"><button type="button" data-op="buy" data-id="${esc(p.id)}">Compra</button><button type="button" data-op="sell" data-id="${esc(p.id)}">Venda</button><button type="button" data-op="adjust" data-id="${esc(p.id)}">Ajustar</button><button type="button" class="ghost" data-op="close" data-id="${esc(p.id)}">Baixar</button></td></tr>`}).join('')
-    :'<tr><td colspan="7" class="mute">Nenhuma posição ainda.</td></tr>';
+      <td class="acts"><button type="button" data-op="buy" data-id="${esc(p.id)}" title="Registrar mais uma compra deste ativo">Comprar</button><button type="button" data-op="sell" data-id="${esc(p.id)}" title="Registrar uma venda deste ativo">Vender</button><button type="button" data-op="adjust" data-id="${esc(p.id)}" title="Corrigir a quantidade e o preço médio">Editar</button><button type="button" class="ghost" data-op="close" data-id="${esc(p.id)}" title="Tirar este ativo da carteira">Excluir</button></td></tr>`}).join('')
+    :'<tr><td colspan="8" class="mute">Nenhuma posição ainda.</td></tr>';
   $('#ctPos').innerHTML=`<h2>Posições <span class="src" style="margin-left:auto;text-transform:none;letter-spacing:0">preço médio ponderado na moeda do ativo · valores em reais com 2 casas</span></h2>
-    <div class="scroll"><table><thead><tr><th>Ativo</th><th class="n">Qtd.</th><th class="n">Preço médio${GL('average-price')}</th><th class="n">Valor</th><th class="n">Resultado</th><th class="n">Peso</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`;
+    <div class="scroll"><table><thead><tr><th>Ativo</th><th class="n">Qtd.</th><th class="n">Preço médio${GL('average-price')}</th><th class="n">Investido</th><th class="n">Valor hoje</th><th class="n">Cresceu ou diminuiu</th><th class="n">Peso</th><th></th></tr></thead><tbody>${body}</tbody>${foot}</table></div>`;
 }
 function renderBook(){
   const rows=CT.entries.filter(e=>CT.filter==='ALL'||e.entryType===CT.filter).sort((a,b)=>b.tradeDate.localeCompare(a.tradeDate)||b.createdAt.localeCompare(a.createdAt));
@@ -210,12 +223,12 @@ function assetOptions(){
   return `<optgroup label="Ativos do painel (cotação real)">${inv.map(x=>`<option value="S:${esc(x.symbol)}" data-ccy="${esc(x.currency)}">${esc(x.symbol)} · ${esc(x.name)} (${esc(x.currency)})</option>`).join('')}</optgroup>
    <optgroup label="Outros tipos (sem cotação: avaliados pelo custo)">${SPTYPES.map(t=>`<option value="T:${esc(t.key)}">${esc(t.label)}</option>`).join('')}</optgroup>`;
 }
-const TITLES={open:'Adicionar posição',buy:'Registrar compra',sell:'Registrar venda',adjust:'Ajustar posição',close:'Baixar posição'};
+const TITLES={open:'Adicionar posição',buy:'Registrar compra',sell:'Registrar venda',adjust:'Editar posição',close:'Excluir posição'};
 function openOp(kind,id){
   const l=id?lineOf(id):null,p=l&&l.position;
   CT.op={kind,id,key:newKey(),version:p?p.version:null};
   const usd=p&&p.currency==='USD';
-  let h=`<p class="src">${kind==='open'?'Informe o que você já tem: o preço médio que pagou.':kind==='close'?'A baixa remove a posição sem venda e sem resultado realizado.':`${esc(p.symbol||p.label)} · posição atual ${f(p.quantity,Number(p.quantity)%1?4:0)} a ${ccy(p.currency)}${f(p.averagePrice,2)}`}</p>`;
+  let h=`<p class="src">${kind==='open'?'Informe o que você já tem: a quantidade e o preço médio que pagou.':kind==='close'?`Excluir tira ${esc(p.symbol||p.label)} da carteira, sem registrar venda e sem lucro ou prejuízo realizado. O registro fica no livro de movimentações como "baixa". Se você vendeu de verdade, use Vender.`:kind==='adjust'?`Corrija a quantidade e o preço médio de ${esc(p.symbol||p.label)}, por exemplo se você errou ao registrar. Não conta como compra nem venda. Se você comprou ou vendeu mais, use Comprar ou Vender.`:`${esc(p.symbol||p.label)} · posição atual ${f(p.quantity,Number(p.quantity)%1?4:0)} a ${ccy(p.currency)}${f(p.averagePrice,2)}`}</p>`;
   if(kind==='open'){
     h+=`<label>Ativo <select id="opAsset">${assetOptions()}</select></label><div id="opTyped" hidden>${field('opLabel','Nome do ativo','maxlength="80" autocomplete="off"')}<label>Moeda <select id="opCcy"><option value="BRL">BRL (real)</option><option value="USD">USD (dólar)</option></select></label></div>`;
     h+=field('opQty','Quantidade','inputmode="decimal" autocomplete="off"')+field('opPrice','Preço médio pago','inputmode="decimal" autocomplete="off"');
@@ -225,13 +238,14 @@ function openOp(kind,id){
     h+=field('opQty','Nova quantidade',`inputmode="decimal" value="${esc(p.quantity)}"`)+field('opPrice','Novo preço médio',`inputmode="decimal" value="${esc(p.averagePrice)}"`);
   }
   h+=field('opDate','Data da operação',`type="date" max="${todayBr()}" value="${todayBr()}"`);
-  h+=`<div id="opFxWrap" ${usd||kind==='open'?'':'hidden'}>${field('opFx','Câmbio (R$ por US$), opcional','inputmode="decimal" autocomplete="off"','Em branco: usa o PTAX de venda do Banco Central do último dia útil até a data.')}</div>`;
-  $('#opTitle').textContent=TITLES[kind];$('#opBody').innerHTML=h;$('#opErr').textContent='';$('#opGo').disabled=false;$('#opGo').textContent=kind==='close'?'Baixar posição':'Salvar';
+  h+=`<div id="opFxWrap" ${usd||kind==='open'?'':'hidden'}><label class="op-chk"><input type="checkbox" id="opFxAuto" checked> Usar o dólar oficial do dia (PTAX do Banco Central)</label><p class="src">É automático: o sistema usa o dólar oficial da data da operação. Desmarque só se você pagou outro valor, por exemplo o da nota de corretagem.</p><div id="opFxManual" hidden>${field('opFx','Dólar que você pagou (R$ por US$)','inputmode="decimal" autocomplete="off"')}</div></div>`;
+  $('#opTitle').textContent=TITLES[kind];$('#opBody').innerHTML=h;$('#opErr').textContent='';$('#opGo').disabled=false;$('#opGo').textContent=kind==='close'?'Excluir posição':'Salvar';
   if(kind==='open'){
     const sync=()=>{const v=$('#opAsset').value,o=$('#opAsset').selectedOptions[0],typed=v.startsWith('T:');$('#opTyped').hidden=!typed;
       const c=typed?$('#opCcy').value:o.dataset.ccy;$('#opFxWrap').hidden=c!=='USD'};
     $('#opAsset').onchange=sync;$('#opCcy').onchange=sync;sync();
   }
+  if($('#opFxAuto'))$('#opFxAuto').onchange=()=>{$('#opFxManual').hidden=$('#opFxAuto').checked};
   lastFocus=document.activeElement;$('#op').showModal();(($('#opAsset')||$('#opQty')||$('#opDate'))).focus();
 }
 async function submitOp(e){
@@ -239,7 +253,7 @@ async function submitOp(e){
   let url,method='POST',body=null;
   try{
     const date=$('#opDate').value;if(!date)throw new Error('Informe a data da operação.');
-    const fxOn=!$('#opFxWrap').hidden,fx=fxOn?dec($('#opFx').value,'o câmbio',{max:6,required:false}):null;
+    const fxOn=!$('#opFxWrap').hidden,fx=fxOn&&!$('#opFxAuto').checked?dec($('#opFx').value,'o dólar que você pagou',{max:6}):null;
     const base='/api/me/portfolio/positions';
     if(o.kind==='open'){
       const v=$('#opAsset').value,typed=v.startsWith('T:');
@@ -259,12 +273,12 @@ async function submitOp(e){
     const r=await api(url,{method,headers:{'Idempotency-Key':o.key,...(body?{'Content-Type':'application/json'}:{})},body});
     if(!r.ok){
       const d=await r.json().catch(()=>({}));
-      const msg=d.code==='VERSION_CONFLICT'?'A posição mudou em outra aba ou dispositivo. Feche, recarregue a carteira e tente de novo.':d.code==='FX_UNAVAILABLE'?'O PTAX do Banco Central não está disponível agora. Informe o câmbio manualmente ou tente mais tarde.':(d.error||'Não foi possível salvar.');
+      const msg=d.code==='VERSION_CONFLICT'?'A posição mudou em outra aba ou dispositivo. Feche, recarregue a carteira e tente de novo.':d.code==='FX_UNAVAILABLE'?'O dólar oficial (PTAX) do Banco Central não está disponível agora. Desmarque "Usar o dólar oficial" e informe o seu, ou tente mais tarde.':(d.error||'Não foi possível salvar.');
       throw new Error(msg);
     }
     const d=await r.json();
     $('#op').close();
-    $('#ctMsg').className='up';$('#ctMsg').textContent=d.replayed?'Operação já registrada (repetição ignorada).':d.closed?'Posição baixada.':'Operação registrada.';
+    $('#ctMsg').className='up';$('#ctMsg').textContent=d.replayed?'Operação já registrada (repetição ignorada).':d.closed?'Posição excluída.':'Operação registrada.';
     await loadCarteira();
   }catch(x){err.textContent=x.message;go2.disabled=false;go2.textContent='Tentar de novo'}
 }
