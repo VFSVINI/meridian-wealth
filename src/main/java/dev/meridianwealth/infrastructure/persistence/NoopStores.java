@@ -43,6 +43,9 @@ public class NoopStores {
     PortfolioLedger portfolioLedger(InMemoryPositionStore positions) { return new InMemoryPortfolioLedger(positions); }
 
     @Bean
+    dev.meridianwealth.application.port.SealStore sealStore() { return new InMemorySealStore(); }
+
+    @Bean
     SignalStore signalStore() {
         return new SignalStore() {
             @Override public void save(SignalRecord record) { }

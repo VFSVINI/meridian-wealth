@@ -58,10 +58,31 @@ public class ValidationService {
     private final AtomicBoolean computing = new AtomicBoolean();
     private volatile Instant failedAt = Instant.MIN;
 
-    public ValidationService(AssetHistorySource source, TimingEngine engine, Clock clock) {
+    private final java.util.function.Consumer<Result> onComputed;
+
+    public ValidationService(AssetHistorySource source, TimingEngine engine, Clock clock) { this(source, engine, clock, r -> { }); }
+
+    /** {@code onComputed} recebe cada resultado novo (o selo de data usa); uma falha dele nunca derruba o cálculo. */
+    public ValidationService(AssetHistorySource source, TimingEngine engine, Clock clock, java.util.function.Consumer<Result> onComputed) {
         this.source = source;
         this.engine = engine;
         this.clock = clock;
+        this.onComputed = onComputed;
+    }
+
+    private static String num(Double v) { return v == null ? "null" : String.format(java.util.Locale.ROOT, "%.6f", v); }
+
+    /** O conteúdo que o selo de data cobre, em texto estável: os números da validação, sem a hora do cálculo (o selo tem a sua). Mesmo resultado, mesmo texto. */
+    public static String canonical(Result r) {
+        StringBuilder sb = new StringBuilder("assets=").append(r.assets()).append(";bars=").append(r.firstBars()).append('-').append(r.lastBars());
+        for (HorizonStat h : r.horizons()) {
+            sb.append(";h").append(h.horizon()).append(":n=").append(h.n()).append(",ic=").append(num(h.ic())).append(",lo=").append(num(h.icLow())).append(",hi=").append(num(h.icHigh())).append(",v=").append(h.verdict());
+            for (EngineValidation.BandStat b : h.bands()) sb.append(",b").append(b.n()).append('=').append(num(b.hitRate()));
+        }
+        StrategySummary st = r.strategy();
+        sb.append(";strategy=").append(st.assets()).append(',').append(st.beatBuyHold()).append(',').append(num(st.meanReturn())).append(',').append(num(st.meanSharpe())).append(',').append(num(st.meanMaxDrawdown()));
+        r.excluded().forEach(x -> sb.append(";excluded=").append(x.symbol()));
+        return sb.toString();
     }
 
     /** O resultado guardado (mesmo vencido) e se há um cálculo em andamento; dispara o cálculo em segundo plano quando falta ou venceu. */
@@ -72,7 +93,13 @@ public class ValidationService {
         if (stale && now.isAfter(failedAt.plus(Duration.ofMinutes(2))) && computing.compareAndSet(false, true)) {
             Thread.startVirtualThread(() -> {
                 try {
-                    cached.set(compute());
+                    Result fresh = compute();
+                    cached.set(fresh);
+                    try {
+                        onComputed.accept(fresh);
+                    } catch (RuntimeException ignored) {
+                        // o selo é um extra: falhar em selar não pode esconder o resultado
+                    }
                 } catch (RuntimeException e) {
                     failedAt = clock.instant();
                 } finally {

@@ -118,6 +118,28 @@ class ValidationServiceTest {
         assertThat(over.excluded()).hasSize(1);
     }
 
+    @Test void canonicalTextIsStableOmitsTheComputeTimeAndChangesWhenTheNumbersChange() {
+        ValidationService s = service(List.of(asset("A", 1, 400), asset("B", 2, 400)), new MutableClock(NOW), new AtomicInteger());
+        ValidationService.Result r = s.compute();
+        String c = ValidationService.canonical(r);
+        assertThat(c).isEqualTo(ValidationService.canonical(s.compute())).startsWith("assets=2;bars=400-400;h5:n=").contains(";h20:").contains(";h60:").contains(";strategy=2,");
+        assertThat(c).doesNotContain("2026-12-02");
+        ValidationService.Result other = service(List.of(asset("A", 1, 400), asset("C", 9, 400)), new MutableClock(NOW), new AtomicInteger()).compute();
+        assertThat(ValidationService.canonical(other)).isNotEqualTo(c);
+    }
+
+    @Test void everyNewResultIsHandedToTheListenerAndAListenerFailureNeverHidesTheResult() throws Exception {
+        java.util.concurrent.atomic.AtomicReference<ValidationService.Result> seen = new java.util.concurrent.atomic.AtomicReference<>();
+        ValidationService ok = new ValidationService(() -> List.of(asset("A", 1, 400)), new TimingEngine(), new MutableClock(NOW), seen::set);
+        ok.view();
+        waitReady(ok);
+        waitUntil(() -> seen.get() != null);
+        assertThat(seen.get()).isNotNull();
+        ValidationService bad = new ValidationService(() -> List.of(asset("A", 1, 400)), new TimingEngine(), new MutableClock(NOW), r -> { throw new IllegalStateException("selo fora"); });
+        bad.view();
+        assertThat(waitReady(bad).result()).as("o resultado aparece mesmo se o selo falhou").isNotNull();
+    }
+
     private static Candle candle(int day, double close) { return new Candle(day * 86_400_000L, close, close, close, close, 1); }
 
     private static List<Candle> flatWithMove(int n, double move) {

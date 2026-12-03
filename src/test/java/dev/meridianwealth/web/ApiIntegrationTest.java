@@ -441,6 +441,24 @@ class ApiIntegrationTest {
     }
 
     @SuppressWarnings("unchecked")
+    @Test void sealsExposeTheVerifiableChainAndHowToCheckItAndNeverClaimTheResultWasRight() {
+        Map<String, Object> d = rest.getForObject("/api/seals", Map.class);
+        assertThat(d.get("genesis")).isEqualTo("0".repeat(64));
+        assertThat(((Map<String, Object>) d.get("verification")).get("valid")).isEqualTo(true);
+        var how = (java.util.List<String>) d.get("howToVerify");
+        assertThat(how).hasSize(4);
+        assertThat(String.join(" ", how)).contains("SHA-256").contains("OpenTimestamps").contains("Não prova que o resultado estava certo");
+        int count = (Integer) d.get("count");
+        var seals = (java.util.List<Map<String, Object>>) d.get("seals");
+        if (count > 0) {
+            assertThat(d.get("head")).isEqualTo(seals.get(seals.size() - 1).get("hash"));
+            assertThat((String) seals.get(0).get("hash")).hasSize(64);
+        } else {
+            assertThat(d.get("head")).isNull();
+        }
+    }
+
+    @SuppressWarnings("unchecked")
     @Test void askTheAcademyAnswersFromTheMaterialRefusesAdviceAdmitsGapsAndRejectsBadInput() {
         Map<String, Object> ok = rest.getForObject("/api/academy/ask?q={q}", Map.class, "O que são juros compostos?");
         assertThat(ok.get("status")).isEqualTo("ANSWERED");

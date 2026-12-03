@@ -92,6 +92,6 @@ public final class PostgresDb {
 
     /** Esvazia as tabelas de dados de usuário (e as que dependem delas) entre testes. */
     public static void reset() {
-        jdbc().execute("TRUNCATE TABLE ledger_entries, refresh_tokens, positions, users CASCADE");
+        jdbc().execute("TRUNCATE TABLE engine_seals, ledger_entries, refresh_tokens, positions, users CASCADE");
     }
 }
