@@ -8,6 +8,8 @@ import dev.meridianwealth.application.AcademyService;
 import dev.meridianwealth.application.CryptoInsightsService;
 import dev.meridianwealth.application.port.CorpusPort;
 import dev.meridianwealth.application.OnChainService;
+import dev.meridianwealth.application.SealService;
+import dev.meridianwealth.application.port.SealStore;
 import dev.meridianwealth.application.port.OnChainPort;
 import dev.meridianwealth.application.port.CryptoInsightsPort;
 import dev.meridianwealth.application.ReportsService;
@@ -118,7 +120,12 @@ public class ApplicationConfig {
     StressService stressService(HistoricalPricePort prices, Clock brasiliaClock) { return new StressService(prices, brasiliaClock); }
 
     @Bean
-    ValidationService validationService(MarketService market, Clock brasiliaClock) { return new ValidationService(new MarketHistories(market), new TimingEngine(), brasiliaClock); }
+    ValidationService validationService(MarketService market, Clock brasiliaClock, SealService seals) {
+        return new ValidationService(new MarketHistories(market), new TimingEngine(), brasiliaClock, r -> seals.seal(SealService.VALIDATION, ValidationService.canonical(r)));
+    }
+
+    @Bean
+    SealService sealService(SealStore store, Clock brasiliaClock) { return new SealService(store, brasiliaClock); }
 
     @Bean
     OpportunityService opportunityService(MarketService market) { return new OpportunityService(market); }

@@ -58,7 +58,7 @@ class MigrationV3Test {
     @Test void theMigrationRunsOnAnEmptyDatabaseAndIsIdempotent() {
         DataSource ds = PostgresDb.newDatabase("vazio_v3");
         Flyway flyway = Flyway.configure().dataSource(ds).locations("classpath:db/migration").load();
-        assertThat(flyway.migrate().migrationsExecuted).isEqualTo(3);
+        assertThat(flyway.migrate().migrationsExecuted).as("V1 a V4").isEqualTo(4);
         assertThat(flyway.migrate().migrationsExecuted).as("segunda execução não faz nada").isZero();
         assertThat(new JdbcTemplate(ds).queryForObject("SELECT count(*) FROM ledger_entries", Integer.class)).isZero();
     }
