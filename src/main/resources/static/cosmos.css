@@ -653,3 +653,13 @@ html[data-motion="reduce"] *,html[data-motion="reduce"] *::before,html[data-moti
 
 /* Projeção probabilística (#139) */
 .fc-o{fill:var(--gold);opacity:.28}.fc-i{fill:var(--gold);opacity:.65}.fc-m{stroke:var(--text);stroke-width:2.5}.fc-zero{stroke:var(--text-3);stroke-width:1.5;stroke-dasharray:4 4}
+
+/* Catálogo em Mercados (#141) */
+.ct-card{margin:var(--s3) 0}.ct-filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:var(--s3);margin:var(--s3) 0}.ct-f{display:grid;gap:4px;font-size:13px;color:var(--text-2)}
+.ct-list{list-style:none;margin:var(--s3) 0;padding:0;display:grid;gap:2px}.ct-it{display:grid;grid-template-columns:minmax(80px,.7fr) minmax(0,3fr) auto auto;gap:var(--s2) var(--s3);align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);padding:var(--s2) var(--s2);min-height:44px;cursor:pointer}
+.ct-it:hover,.ct-it:focus-visible{background:rgba(255,179,64,.08)}.ct-sym{font:600 14px var(--mono)}.ct-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ct-it small{grid-column:2/-1}
+.ct-pager{display:flex;gap:var(--s3);align-items:center;justify-content:center;margin:var(--s3) 0}
+@media(max-width:760px){.ct-filters{grid-template-columns:1fr}.ct-it{grid-template-columns:1fr auto}.ct-nm{white-space:normal}.ct-it small{grid-column:1/-1}}
+
+/* o atributo hidden sempre esconde, mesmo em elementos com display próprio (a visão Lista de Mercados é grid e ficava visível debaixo do Catálogo) */
+[hidden]{display:none!important}
