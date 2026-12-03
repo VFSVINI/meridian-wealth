@@ -459,6 +459,27 @@ class ApiIntegrationTest {
     }
 
     @SuppressWarnings("unchecked")
+    @Test void forecastGivesBandsAndCalibrationLabelledAsProjectionAndRejectsUnknownAssets() {
+        var unknown = rest.getForEntity("/api/forecast/NAO_EXISTE_XYZ", Map.class);
+        assertThat(unknown.getStatusCode().value()).isEqualTo(404);
+        Map<String, Object> d = rest.getForObject("/api/forecast/SPY", Map.class);
+        assertThat((String) d.get("disclaimer")).contains("Projeção, não promessa").contains("não é recomendação de investimento");
+        assertThat(d.get("status")).isIn("READY", "INSUFFICIENT");
+        var cal = (Map<String, Object>) d.get("calibration");
+        var cov = (java.util.List<Map<String, Object>>) cal.get("coverage");
+        assertThat(cov).extracting(c -> c.get("horizon")).containsExactly(5, 20, 60);
+        assertThat(cov).allSatisfy(c -> assertThat((String) c.get("verdictText")).isNotBlank());
+        if ("READY".equals(d.get("status"))) {
+            var hs = (java.util.List<Map<String, Object>>) d.get("horizons");
+            assertThat(hs).isNotEmpty();
+            var bands = (java.util.List<Map<String, Object>>) hs.get(0).get("bands");
+            assertThat(bands).extracting(b -> b.get("percentile")).containsExactly(10.0, 25.0, 50.0, 75.0, 90.0);
+        } else {
+            assertThat((java.util.List<?>) d.get("horizons")).isEmpty();
+        }
+    }
+
+    @SuppressWarnings("unchecked")
     @Test void askTheDataRefusesAdviceSaysWhenItHasNoToolAndShowsTheQueriesItMade() {
         Map<String, Object> refused = rest.getForObject("/api/agent/ask?q={q}", Map.class, "Devo comprar PETR4 agora?");
         assertThat(refused.get("status")).isEqualTo("REFUSED");
