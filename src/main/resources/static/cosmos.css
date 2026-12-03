@@ -650,3 +650,6 @@ html[data-motion="reduce"] *,html[data-motion="reduce"] *::before,html[data-moti
 
 /* Pergunte aos dados (#60) */
 .ag-step{border-top:1px solid var(--line);padding:var(--s3) 0}
+
+/* Projeção probabilística (#139) */
+.fc-o{fill:var(--gold);opacity:.28}.fc-i{fill:var(--gold);opacity:.65}.fc-m{stroke:var(--text);stroke-width:2.5}.fc-zero{stroke:var(--text-3);stroke-width:1.5;stroke-dasharray:4 4}
