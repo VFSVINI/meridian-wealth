@@ -3,7 +3,7 @@
    Depende de app.js ($, esc, f). Sem global novo. */
 (function () {
   const VD = {POSITIVE_EVIDENCE: ['Relação positiva', 'up'], NO_EVIDENCE: ['Sem evidência', 'am'], INVERSE_EVIDENCE: ['Relação inversa', 'dn'], TOO_FEW: ['Amostra pequena', '']};
-  const VA = {data: null, pick: 20, timer: 0, loaded: false};
+  const VA = {data: null, seals: null, pick: 20, timer: 0, loaded: false};
   const ND = '<span class="gap">não informado</span>';
   const onPage = () => { const p = document.querySelector('[data-page="validacao"]'); return !!p && !p.hidden; };
   const pct = (v, d = 1) => (v == null ? ND : (v >= 0 ? '+' : '−') + f(Math.abs(v) * 100, d) + '%');
@@ -22,6 +22,7 @@
       if (!r.ok) throw new Error('validation');
       VA.data = await r.json();
     } catch (e) { $('#vaMsg').textContent = 'Não foi possível carregar a validação agora. Tente de novo em instantes.'; return; }
+    try { const sr = await fetch('/api/seals'); VA.seals = sr.ok ? await sr.json() : null; } catch (e) { VA.seals = null; }
     VA.loaded = true; $('#vaMsg').textContent = '';
     render();
     clearTimeout(VA.timer);
@@ -68,6 +69,16 @@
       <p class="src">A estratégia fica fora do mercado a maior parte do tempo; por isso o retorno e o risco não são comparáveis diretamente. Compare o Sharpe e a maior queda.</p>`;
   }
 
+  function sealPanel() {
+    const s = VA.seals;
+    if (!s) return '<section class="va-card"><p class="gp-k"><span>Selo de data</span></p><p class="mute">Selos: ' + ND + ' agora.</p></section>';
+    const last = s.seals.length ? s.seals[s.seals.length - 1] : null;
+    const chip = s.verification.valid ? '<span class="cs-chip up">cadeia íntegra</span>' : '<span class="cs-chip dn">cadeia quebrada no selo ' + esc(s.verification.brokenAtSeq) + '</span>';
+    return `<section class="va-card"><p class="gp-k"><span>Selo de data</span>${chip}</p>
+      <p class="src">Cada resultado novo desta validação recebe um selo: o hash (SHA-256) do resultado, a data do servidor e o hash do selo anterior. Mudar um resultado antigo quebra todos os selos seguintes. Prova a data e que nada foi reescrito, não que o resultado estava certo.</p>
+      ${last ? `<p class="va-sum">${f(s.count, 0)} selo${s.count > 1 ? 's' : ''}; o último é de <b>${new Date(last.at).toLocaleString('pt-BR')}</b>.</p><p class="va-hash"><span class="src">Hash da ponta da cadeia (guarde-o para provar a data a alguém)</span><code>${esc(s.head)}</code></p>` : '<p class="mute">Nenhum selo ainda: o primeiro sai quando a validação terminar de calcular.</p>'}
+      <details><summary>Como conferir por conta própria</summary><ul class="va-as">${s.howToVerify.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details></section>`;
+  }
   function render() {
     const d = VA.data; if (!d || !onPage()) return;
     if (d.status !== 'READY') {
@@ -83,6 +94,7 @@
       <section class="va-card"><p class="gp-k"><span>Taxa de acerto por faixa de nota</span><span class="cs-chip">${h.horizon} barras à frente</span></p><div class="va-two"><div class="va-svg">${bands(h)}</div><div>${bandTable(h)}</div></div></section>
       <section class="va-card"><p class="gp-k"><span>Estratégia da nota contra comprar e segurar</span></p>${strategy(d.strategy)}</section>
       ${d.excluded.length ? `<section class="va-card"><p class="gp-k"><span>Ativos deixados de fora</span></p><ul class="va-ex">${d.excluded.map(x => `<li><b>${esc(x.symbol)}</b> ${esc(x.reason)}</li>`).join('')}</ul><p class="src">A fonte de preços entregou um salto que não é retorno (provável desdobramento ou grupamento sem ajuste). Esse ativo distorceria a validação, então ficou de fora.</p></section>` : ''}
+      ${sealPanel()}
       <section class="va-card"><p class="gp-k"><span>Como medimos</span></p><ul class="va-as">${d.assumptions.map(a => `<li>${esc(a)}</li>`).join('')}</ul></section>`);
     $('#vaNote').textContent = d.disclaimer;
   }
