@@ -29,7 +29,11 @@ class AlertsConfigOnboardingContractTest {
         String js = StaticPage.file("config.js");
         assertThat(js).doesNotContain("fetch('/api/me").doesNotContain("Math.random").doesNotContain("eval(");
         assertThat(js).contains("Não vão para o servidor").contains("mw-onboarded").contains("Pular").contains("e.key === 'Escape'").contains("aria-modal").contains("back.focus");
-        assertThat(StaticPage.file("cosmos.css")).contains("html[data-motion=\"reduce\"]").contains(".rr-next{").contains(":root[data-theme=\"ivory\"] .al-card");
+        assertThat(js).as("o site é só escuro: sem escolha de tema nem de movimento").doesNotContain("data-cf=\"theme").doesNotContain("data-cf=\"motion").doesNotContain("mw-motion");
+        assertThat(StaticPage.file("index.html")).doesNotContain("id=\"theme\"");
+        assertThat(StaticPage.file("theme.js")).contains("dataset.theme='dark'");
+        assertThat(StaticPage.file("cosmos.css")).doesNotContain("data-motion");
+        assertThat(StaticPage.file("cosmos.css")).contains(".rr-next{").contains(":root[data-theme=\"ivory\"] .al-card");
     }
 
     @Test

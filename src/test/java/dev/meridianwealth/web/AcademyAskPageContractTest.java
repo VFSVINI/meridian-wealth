@@ -17,7 +17,7 @@ class AcademyAskPageContractTest {
     @Test
     void everyOutcomeIsDrawnAndTheTextIsEscapedAndNeverGeneratedInTheBrowser() throws IOException {
         String js = StaticPage.file("pergunte.js");
-        assertThat(js).contains("fetch('/api/academy/ask?q=' + encodeURIComponent(q))").contains("pq-refuse").contains("pq-none").contains("pq-ok").contains("Abrir no glossário").contains("Abrir o capítulo").contains("copiado do material".replace("copiado", "copiado"));
+        assertThat(js).contains("fetchJson('/api/academy/ask?q=' + encodeURIComponent(q))").contains("Muitas perguntas em pouco tempo").contains("pode estar acordando").contains("pq-refuse").contains("pq-none").contains("pq-ok").contains("Abrir no glossário").contains("Abrir o capítulo").contains("copiado do material".replace("copiado", "copiado"));
         assertThat(js).contains("esc(x.excerpt)").contains("if (me !== seq) return").doesNotContain("Math.random").doesNotContain("localStorage").doesNotContain("eval(").doesNotContain("innerHTML = d.");
         assertThat(StaticPage.file("cosmos.css")).contains(".pq-hit{").contains(".sr-only{").contains(":root[data-theme=\"ivory\"] .pq-card");
     }

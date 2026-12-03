@@ -565,7 +565,6 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.cont
 /* barra lateral: a escolha do usuário vale; sem escolha, telas até 1279px já começam recolhidas (notebook com escala de 125%) */
 try{const pref=localStorage.getItem('mw-nav');if(pref==='collapsed'||(!pref&&matchMedia('(max-width:1279px)').matches))document.body.classList.add('collapsed')}catch(e){}
 $('#navCollapse').onclick=()=>{const c=document.body.classList.toggle('collapsed');try{localStorage.setItem('mw-nav',c?'collapsed':'open')}catch(e){}requestAnimationFrame(draw)};
-$('#theme').onclick=()=>{const r=document.documentElement,n=r.dataset.theme==='ivory'?'dark':'ivory';r.dataset.theme=n;try{localStorage.setItem('mw-theme',n)}catch(e){}draw()};
 /* seletor de ativo das páginas de análise (todos sincronizados com o ativo selecionado) */
 function buildPickers(){
   document.querySelectorAll('.symPick').forEach(s=>{mountAssetPicker(s,universe,sym=>openAsset(sym).then(ok=>{if(ok)select(sym)}),catalogSearch);if(sel)s.setAsset(sel)});

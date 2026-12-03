@@ -19,7 +19,7 @@ class AgentPageContractTest {
     @Test
     void everyStepShowsItsFactsWithSourceAndTimeAndTheBrowserNeverComputesOrGuesses() throws IOException {
         String js = StaticPage.file("agente.js");
-        assertThat(js).contains("fetch('/api/agent/ask?q=' + encodeURIComponent(q))").contains("Horário da fonte").contains("<th>Fonte</th>").contains("Consulta ${i + 1}").contains("não informado").contains("sem dado");
+        assertThat(js).contains("fetchJson('/api/agent/ask?q=' + encodeURIComponent(q))").contains("Muitas perguntas em pouco tempo").contains("pode estar acordando").contains("Horário da fonte").contains("<th>Fonte</th>").contains("Consulta ${i + 1}").contains("não informado").contains("sem dado");
         assertThat(js).contains("esc(f.value)").contains("esc(f.source)").contains("if (me !== seq) return");
         assertThat(js).doesNotContain("Math.random").doesNotContain("localStorage").doesNotContain("eval(").doesNotContain("toFixed");
     }
