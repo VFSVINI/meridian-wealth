@@ -37,7 +37,7 @@
         <div class="cs-hero-copy">
           <p class="cs-eyebrow">Plataforma de educação e análise de mercado</p>
           <h1 class="cs-title">Entenda o mercado <em>antes</em> de decidir.</h1>
-          <p class="cs-lede">Dados reais com fonte e horário, explicados em linguagem simples, para você explorar, entender e simular sem executar nenhuma ordem.</p>
+          <p class="cs-lede">Dados reais com fonte e horário, explicados em linguagem simples, para você explorar, entender, simular e registrar a sua carteira, sem enviar nenhuma ordem à corretora.</p>
           <div class="cs-cta"><a class="cs-btn" href="#/mercados">Começar a explorar <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><button class="cs-link" id="hmAcademia" type="button">Ver a Academia</button></div>
         </div>
         <aside class="cs-read" id="hmRead" aria-label="A leitura em uma frase">
@@ -57,7 +57,7 @@
         <p class="cs-kicker">Por que confiar</p><h2 class="cs-h2" id="hmTrust">Transparência em cada tela</h2>
         <div class="cs-trust">
           <article><span class="cs-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M10 6H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg></span><div><h3>Dados reais, com fonte e horário</h3><p>Todo dado mostra de onde vem, quando foi atualizado e se está atrasado.</p></div></article>
-          <article><span class="cs-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4"/></svg></span><div><h3>Não executa ordens</h3><p>Aqui você aprende e simula. Comprar e vender continua na sua corretora.</p></div></article>
+          <article><span class="cs-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4"/></svg></span><div><h3>Não executa ordens</h3><p>A compra e a venda acontecem na sua corretora. Aqui você registra o que fez na sua carteira e acompanha preço médio, resultado e imposto, além de aprender e simular.</p></div></article>
           <article><span class="cs-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg></span><div><h3>Explica cada número</h3><p>Uma frase simples e, se quiser, o detalhe técnico logo abaixo.</p></div></article>
           <article><span class="cs-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg></span><div><h3>Sem dado, sem invenção</h3><p>Quando algo não existe, aparece “não informado”. Projeções levam o selo <span class="cs-tag">projeção</span>.</p></div></article>
         </div>
@@ -212,6 +212,15 @@
         <p class="src">Exemplos: <button type="button" class="linkish" data-ag="Qual o sinal da PETR4?">sinal da PETR4</button> · <button type="button" class="linkish" data-ag="Quanto está a Selic?">Selic</button> · <button type="button" class="linkish" data-ag="Como está o Bitcoin e o dólar?">Bitcoin e dólar</button></p>
         <div id="agOut" aria-live="polite"></div>
         <details><summary>O que eu sei consultar</summary><ul class="va-as"><li>Sinal e cotação de um ativo do sistema: nota do motor, risco, RSI, volatilidade, queda máxima e Sharpe.</li><li>Juros e inflação do Banco Central: Selic, CDI, IPCA e dólar PTAX.</li></ul></details></section>
+    </section>
+
+    <section class="page" data-page="projecao" hidden>
+      <div class="ph"><p class="eyebrow">Projeção probabilística</p><h1>Quanto o retorno costuma variar?</h1><p class="lede">Para um ativo, faixas de cenários do retorno em 5, 20 e 60 barras, tiradas de como ele realmente variou, e o teste de quanto essas faixas acertaram no passado.</p></div>
+      <div class="banner-info"><b>Projeção, não promessa.</b> A faixa descreve a variação passada, centrada em zero: não diz para onde o preço vai. O teste abaixo mostra quando ela ficou estreita demais. Não é recomendação.</div>
+      <section class="pq-card" id="fcBox" aria-labelledby="fcH"><p class="gp-k"><span id="fcH">Projetar um ativo</span><span class="cs-chip cy">com teste de calibração</span></p>
+        <div class="pq-row"><label class="sr-only" for="fcSym">Ativo</label><input id="fcSym" list="fcSyms" autocomplete="off" maxlength="20" placeholder="ex.: PETR4"><datalist id="fcSyms"></datalist><button type="button" class="primary" id="fcGo">Projetar</button></div>
+        <p class="src">Exemplos: <button type="button" class="linkish" data-fc="PETR4">PETR4</button> · <button type="button" class="linkish" data-fc="AAPL">AAPL</button> · <button type="button" class="linkish" data-fc="BTC-USD">Bitcoin</button></p>
+        <div id="fcOut" aria-live="polite"></div></section>
     </section>
 
     <section class="page" data-page="radar" hidden>
@@ -542,6 +551,7 @@
 <script src="/academia.js"></script>
 <script src="/pergunte.js"></script>
 <script src="/agente.js"></script>
+<script src="/projecao.js"></script>
 <script src="/brasil.js"></script>
 <script src="/geo.js"></script>
 <script src="/saude.js"></script>

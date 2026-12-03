@@ -42,7 +42,7 @@
   /* ---------- boas-vindas: três passos, uma vez, dispensável ---------- */
   const STEPS = [
     ['Dados reais, sem enfeite', 'Tudo aqui vem de fonte pública: cotações, juros do Banco Central, relatórios da CVM. Quando um dado falta, a tela escreve "não informado" em vez de mostrar zero.'],
-    ['Ferramenta para entender, não para obedecer', 'O motor dá uma nota e mostra as contas por trás. Ele não prevê preço e não é recomendação. A página Validação do motor mostra, com números, quando a nota não funcionou.'],
+    ['Ferramenta para entender, não para obedecer', 'O motor dá uma nota que descreve as condições de hoje, e as projeções mostram faixas de cenários possíveis, nunca certezas. Nada aqui é recomendação. A página Validação do motor mostra, com números, quando a nota ou a projeção não funcionou.'],
     ['Comece pelo seu perfil', 'Responda sete perguntas e o MeridianWealth compara a sua carteira com o que combina com você. Dá para pular e voltar quando quiser, em Configurações.']];
   function tour() {
     if (document.getElementById('obDlg')) return;
