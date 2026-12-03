@@ -27,6 +27,22 @@ class PortfolioPageContractTest {
     @Test
     void missingDataIsNotInformedAndRealizedResultComesOnlyFromRegisteredSales() throws IOException {
         String js = StaticPage.file("carteira.js");
-        assertThat(js).contains("e.entryType==='SELL'&&e.realizedPnlBrl!=null").contains("nenhuma venda registrada").contains("sem cotação para medir").contains("withPnl.length?").contains("200 últimos lançamentos");
+        assertThat(js).contains("e.entryType==='SELL'&&e.realizedPnlBrl!=null").contains("nenhuma venda registrada").contains("Ainda não dá para medir quanto cresceu").contains("priced.length").contains("200 últimos lançamentos");
+    }
+
+    @Test
+    void theTotalPositionShowsInvestedTodayAndGrowthAndTheTableHasInvestedAndATotalRow() throws IOException {
+        String js = StaticPage.file("carteira.js");
+        assertThat(js).contains("Minha posição total").contains("<span>Hoje</span>").contains("<span>Investido</span>").contains("'Cresceu':'Diminuiu'").contains("Considera ${priced.length} de ${s.positions.length} posições");
+        assertThat(js).contains("<th class=\"n\">Investido</th>").contains("Cresceu ou diminuiu").contains("ct-total").contains("posições com cotação e custo em reais");
+        assertThat(StaticPage.file("cosmos.css")).contains(".ct-hero{").contains(".ct-total td{");
+    }
+
+    @Test
+    void editAndDeleteUsePlainWordsExplainWhatTheyDoAndTheDollarIsAutomatic() throws IOException {
+        String js = StaticPage.file("carteira.js");
+        assertThat(js).contains(">Comprar</button>").contains(">Vender</button>").contains(">Editar</button>").contains(">Excluir</button>").doesNotContain(">Ajustar</button>").doesNotContain(">Baixar</button>");
+        assertThat(js).contains("Excluir tira").contains("sem registrar venda").contains("Se você vendeu de verdade, use Vender").contains("Se você comprou ou vendeu mais, use Comprar ou Vender").contains("Posição excluída.");
+        assertThat(js).contains("Usar o dólar oficial do dia (PTAX do Banco Central)").contains("id=\"opFxAuto\" checked").contains("Dólar que você pagou (R$ por US$)").contains("!$('#opFxAuto').checked");
     }
 }

@@ -662,3 +662,9 @@ h3.sub .src{letter-spacing:0;text-transform:none;font-weight:400}
 
 /* o atributo hidden sempre esconde, mesmo em elementos com display próprio (a visão Lista de Mercados é grid e ficava visível debaixo do Catálogo) */
 [hidden]{display:none!important}
+
+/* Carteira: posição total, total da tabela e câmbio simples (#145) */
+.ct-hero{grid-column:1/-1;border:1px solid var(--gold);border-radius:16px;padding:var(--s4);background:rgba(255,179,64,.06);min-width:0}.ct-hero-t{margin:0 0 var(--s2);font:700 12px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--text-2)}
+.ct-hero-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s3)}.ct-hero-g span{display:block;font-size:13px;color:var(--text-2)}.ct-hero-g b{font:500 clamp(20px,2.6vw,32px) var(--mono);overflow-wrap:anywhere}.ct-hero small{display:block;margin-top:var(--s2);color:var(--text-3);line-height:1.5}
+.ct-total td{border-top:2px solid var(--line-2);font-weight:600}.op-chk{display:flex;gap:var(--s2);align-items:center;font-size:14px}.op-chk input{width:20px;height:20px}
+@media(max-width:640px){.ct-hero-g{grid-template-columns:1fr}}
