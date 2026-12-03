@@ -36,4 +36,4 @@ A faixa "Comprar" teve acerto de 42% (5 barras) e 36% (20 barras), abaixo da mé
 - O produto passa a poder dizer "sem evidência" sobre o próprio motor. Isso custa conforto e compra credibilidade.
 - Os pesos do motor foram escolhidos pelo produto, sem ajuste a estes dados; por isso todo o histórico conta como fora da amostra. Se os pesos forem recalibrados com base nesta tela, será preciso separar treino e teste.
 - O histórico que a fonte entrega é curto (cerca de dois anos); o número de observações independentes é bem menor que o de pontos.
-- Achado para tratar à parte: a barra não ajustada do XPML11 também afeta o motor ao vivo desse ativo.
+- Achado tratado à parte: o motor ao vivo também era afetado pelas barras do XPML11. A causa não era desdobramento sem ajuste, e sim três barras com preço 100 vezes menor que depois voltam ao patamar; foi corrigido descartando-as (ADR 054).

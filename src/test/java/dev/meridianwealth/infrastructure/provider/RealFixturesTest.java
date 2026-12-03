@@ -26,6 +26,19 @@ class RealFixturesTest {
         });
     }
 
+    @Test void yahooRealXpml11WithThreeBarsAtAHundredthIsCleanedWithoutInventingAnything() throws IOException {
+        String json = resource("/fixtures/yahoo/XPML11.SA-2y-glitch.json");
+        var root = new com.fasterxml.jackson.databind.ObjectMapper().readTree(json).path("chart").path("result").path(0);
+        int bars = 0;
+        for (var c : root.path("indicators").path("quote").path(0).path("close")) if (!c.isNull()) bars++;
+        List<Candle> cleaned = YahooClient.parseChart(json).candles();
+        assertThat(cleaned).as("as três barras a cerca de 1 real saíram, nenhuma foi criada").hasSize(bars - 3);
+        assertThat(cleaned).allSatisfy(x -> assertThat(x.close()).as("XPML11 negocia perto de 100").isBetween(60.0, 140.0));
+        double worst = 0;
+        for (int i = 1; i < cleaned.size(); i++) worst = Math.max(worst, Math.abs(cleaned.get(i).close() / cleaned.get(i - 1).close() - 1));
+        assertThat(worst).as("a maior variação entre barras vizinhas voltou a ser de mercado").isLessThan(0.1);
+    }
+
     @Test void brapiErrorPayloadIsRejected() {
         assertThatThrownBy(() -> BrapiClient.parseHistory("{\"error\":true,\"message\":\"Ticker exige token\"}"))
                 .hasMessageContaining("exige token");
