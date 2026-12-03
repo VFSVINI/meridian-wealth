@@ -60,3 +60,4 @@ ADRs aceitos não são reescritos; uma mudança de rumo gera um ADR novo que sub
 | [053](053-selo-de-data-com-hash-encadeado.md) | Selo de data dos resultados do motor com hash encadeado | Aceito | 2026-12-03 |
 | [054](054-barras-com-defeito-da-fonte-sao-descartadas.md) | Barras com defeito da fonte são descartadas, nunca preenchidas | Aceito | 2026-12-03 |
 | [055](055-pergunte-aos-dados-agente-sem-ia.md) | Pergunte aos dados: agente com ferramentas, sem IA, com fonte em cada número | Aceito | 2026-12-03 |
+| [056](056-projecao-probabilistica-com-calibracao.md) | Projeção probabilística com teste de calibração | Aceito | 2026-12-03 |
