@@ -33,7 +33,7 @@ class CosmosFoundationTest {
     void theHomeIsPresentationThreeStepsAndTrustWithTheRealReadingCardAndNoSimulatedNumber() throws IOException {
         String html = StaticPage.file("index.html"), js = StaticPage.file("app.js");
         assertThat(html).contains("Entenda o mercado <em>antes</em> de decidir.").contains("Três passos, no seu ritmo").contains("Transparência em cada tela")
-                .contains("A leitura em uma frase").contains("Começar a explorar").contains("Não executa ordens").contains("Sem dado, sem invenção");
+                .contains("A leitura em uma frase").contains("Começar a explorar").contains("Não executa ordens").contains("Aqui você registra o que fez na sua carteira").contains("sem enviar nenhuma ordem à corretora").contains("Sem dado, sem invenção");
         assertThat(js).contains("async function renderRead(live)").contains("/api/candles/${pick.symbol}?limit=60").contains("análise, não ordem");
         assertThat(js).as("o cartão traz a fonte real e nunca o selo de exemplo").contains("Fonte: ${esc(r.source)}").doesNotContain(">exemplo<");
     }

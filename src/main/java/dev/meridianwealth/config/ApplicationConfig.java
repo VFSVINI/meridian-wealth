@@ -6,6 +6,7 @@ import dev.meridianwealth.application.BrazilRatesService;
 import dev.meridianwealth.application.CompositionService;
 import dev.meridianwealth.application.AcademyService;
 import dev.meridianwealth.application.AgentService;
+import dev.meridianwealth.application.ForecastService;
 import dev.meridianwealth.application.CryptoInsightsService;
 import dev.meridianwealth.application.port.CorpusPort;
 import dev.meridianwealth.application.OnChainService;
@@ -104,6 +105,11 @@ public class ApplicationConfig {
     @Bean
     AgentService agentService(MarketService market, BrazilRatesService rates) {
         return new AgentService(market, rates);
+    }
+
+    @Bean
+    ForecastService forecastService(MarketService market, Clock brasiliaClock) {
+        return new ForecastService(market, new MarketHistories(market), brasiliaClock);
     }
 
     @Bean
