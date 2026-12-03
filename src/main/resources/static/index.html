@@ -204,6 +204,16 @@
       <div id="cfBody"><span class="skel"></span></div>
     </section>
 
+    <section class="page" data-page="dados" hidden>
+      <div class="ph"><p class="eyebrow">Pergunte aos dados</p><h1>Qual é o número, e de onde ele vem?</h1><p class="lede">Pergunte pelo sinal de um ativo ou pelos juros e a inflação. O sistema consulta as próprias ferramentas e mostra cada número com a fonte e o horário, mais a lista das consultas feitas.</p></div>
+      <div class="banner-info"><b>Sem IA e sem palpite.</b> A pergunta é lida por regras publicadas; o que o sistema não sabe consultar ele diz. Não prevê preço e não recomenda compra ou venda.</div>
+      <section class="pq-card" id="agBox" aria-labelledby="agH"><p class="gp-k"><span id="agH">Pergunte aos dados</span><span class="cs-chip cy">consultas visíveis</span></p>
+        <div class="pq-row"><label class="sr-only" for="agIn">Sua pergunta</label><input id="agIn" type="search" maxlength="200" autocomplete="off" placeholder="ex.: qual o sinal da PETR4?"><button type="button" class="primary" id="agGo">Perguntar</button></div>
+        <p class="src">Exemplos: <button type="button" class="linkish" data-ag="Qual o sinal da PETR4?">sinal da PETR4</button> · <button type="button" class="linkish" data-ag="Quanto está a Selic?">Selic</button> · <button type="button" class="linkish" data-ag="Como está o Bitcoin e o dólar?">Bitcoin e dólar</button></p>
+        <div id="agOut" aria-live="polite"></div>
+        <details><summary>O que eu sei consultar</summary><ul class="va-as"><li>Sinal e cotação de um ativo do sistema: nota do motor, risco, RSI, volatilidade, queda máxima e Sharpe.</li><li>Juros e inflação do Banco Central: Selic, CDI, IPCA e dólar PTAX.</li></ul></details></section>
+    </section>
+
     <section class="page" data-page="radar" hidden>
       <div class="ph"><p class="eyebrow">Análise</p><h1>Radar de relatórios</h1><p class="lede">Balanços e informes mensais dos dados abertos da CVM, com veredito calculado por regra explícita e o calendário de prazos.</p></div>
       <div class="symbar"><label>Ativo</label><div class="symPick" id="pickRadar"></div></div>
@@ -531,6 +541,7 @@
 <script src="/ativo.js"></script>
 <script src="/academia.js"></script>
 <script src="/pergunte.js"></script>
+<script src="/agente.js"></script>
 <script src="/brasil.js"></script>
 <script src="/geo.js"></script>
 <script src="/saude.js"></script>
