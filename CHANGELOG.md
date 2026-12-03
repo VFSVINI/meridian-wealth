@@ -9,6 +9,10 @@ Cada milestone fecha com uma tag `v0.<N>.0` e uma GitHub Release.
 ### Adicionado (documentação: página de contexto, Issue #131)
 - [`docs/CONTEXTO.md`](docs/CONTEXTO.md): leitura única de **como o sistema pensa**. Reúne, em ordem de importância, as decisões que mais pesam (dados reais e procedência, `BigDecimal` no dinheiro, arquitetura verificada por teste, livro de movimentações, segurança, resiliência dos provedores e a medição do próprio motor), o que cada uma custa, o que o sistema não faz e um mapa de leitura dos ADRs. Só cita o que já está nos ADRs e no README; nenhum código mudou.
 
+### Alterado (Issue #143: tema escuro único)
+- O site é **só escuro**, como definido no produto: saíram o botão de tema claro da barra superior, a escolha de tema e a opção "Reduzir movimento" de Configurações. Qualquer escolha antiga guardada no navegador é descartada. (O sistema continua respeitando o pedido de movimento reduzido do próprio sistema operacional, por acessibilidade.)
+- As caixas "Pergunte à Academia" e "Pergunte aos dados" passaram a distinguir limite de uso, servidor acordando (plano gratuito) e pergunta inválida, com uma nova tentativa automática, em vez da mensagem única "não foi possível".
+
 ### Adicionado (Issue #141: Mercados navega o catálogo inteiro)
 - Visão **Catálogo** na página Mercados: navegar todos os **14.013 ativos** negociados na B3, NYSE e Nasdaq (antes só os 41 curados apareciam; o resto só abria pela busca), com filtro por classe, bolsa e texto, em páginas de 50. A lista traz só o cadastro; a cotação e o sinal aparecem quando o ativo é aberto, que passa a ser acompanhado sob demanda. `GET /api/catalog/browse`.
 
