@@ -63,6 +63,9 @@ class CatalogBrowseServiceTest {
     @Test void rejectsBadPagingAndTooLongQueries() {
         assertThatThrownBy(() -> service.browse("", "", "", -1, 50)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> service.browse("", "", "", 0, 9)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> service.browse("", "", "", Integer.MAX_VALUE, 100)).as("página enorme estouraria o deslocamento").isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> service.browse("", "", "", CatalogBrowseService.MAX_PAGE + 1, 50)).isInstanceOf(IllegalArgumentException.class);
+        assertThat(service.browse("", "", "", CatalogBrowseService.MAX_PAGE, 100).page()).isEqualTo(100_000);
         assertThatThrownBy(() -> service.browse("", "", "", 0, 101)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> service.browse("x".repeat(CatalogBrowseService.MAX_QUERY + 1), "", "", 0, 50)).isInstanceOf(IllegalArgumentException.class);
         assertThat(service.browse("x".repeat(CatalogBrowseService.MAX_QUERY), "", "", 0, CatalogBrowseService.MIN_SIZE).size()).isEqualTo(10);
