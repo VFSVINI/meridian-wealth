@@ -138,7 +138,7 @@ Aberto em 2026-11-29, depois do redesenho Cosmos (itens #47 a #56). Combinado co
 ### Milestone 11 — Blockchain, só onde agrega
 Combinado em 2026-12-02 (ADR 051): nada de token, carteira ou operação; só dado público e prova de integridade.
 - [x] **#65** (Issue #127, ADR 051) Dados on-chain somente leitura no Cripto: stablecoins em dólar e TVL por rede, do DeFiLlama, atrás de uma porta, com cache e "não informado".
-- [ ] **#66** Selo de data dos resultados do motor: hash encadeado e verificável da Validação do motor e do diário de sinais, com âncora gratuita em cadeia pública (OpenTimestamps) como prova de data por terceiro.
+- [x] **#66** (Issue #133, ADR 053) Selo de data dos resultados do motor: hash encadeado e verificável da Validação do motor e do diário de sinais, com o hash da ponta para o usuário ancorar de graça no Bitcoin (OpenTimestamps); a âncora automática pelo servidor ficou como evolução.
 
 ### Milestone 10 — DevOps e plataforma, sem custo
 - [x] **#61** (Issue #109, ADR 043) Observabilidade: o Actuator e as métricas Prometheus já existiam (ADR 016); entraram os logs em JSON por perfil, a pilha local Prometheus + Grafana com painel e alertas provisionados, a validação disso na CI e o histograma de latência das rotas.
