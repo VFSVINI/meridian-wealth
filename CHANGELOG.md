@@ -9,6 +9,9 @@ Cada milestone fecha com uma tag `v0.<N>.0` e uma GitHub Release.
 ### Adicionado (documentação: página de contexto, Issue #131)
 - [`docs/CONTEXTO.md`](docs/CONTEXTO.md): leitura única de **como o sistema pensa**. Reúne, em ordem de importância, as decisões que mais pesam (dados reais e procedência, `BigDecimal` no dinheiro, arquitetura verificada por teste, livro de movimentações, segurança, resiliência dos provedores e a medição do próprio motor), o que cada uma custa, o que o sistema não faz e um mapa de leitura dos ADRs. Só cita o que já está nos ADRs e no README; nenhum código mudou.
 
+### Corrigido (Issue #135: barras com defeito da fonte)
+- A Yahoo entregava ao XPML11 três barras seguidas com fechamento cerca de 100 vezes menor (1,07 entre pregões a 110), inclusive no preço ajustado, o que distorcia volatilidade, queda máxima e a nota do motor ao vivo. Barras que saem do patamar em mais de 50% e voltam em até 10 barras agora são **descartadas** (nunca preenchidas); mudança de patamar que não volta é mantida. Corrige também o gráfico e o stress test, que usam a mesma leitura (ADR 054).
+
 ### Adicionado (item #66: selo de data)
 - Cada resultado novo da **Validação do motor** recebe um **selo de data**: hash SHA-256 do resultado, data do servidor e hash do selo anterior, numa cadeia que quebra se qualquer selo antigo for alterado. Guardada no PostgreSQL só para acrescentar (migração V4, com gatilho que bloqueia UPDATE e DELETE); sem banco, fica em memória e a tela avisa. `GET /api/seals` e painel na página, com o hash da ponta e os passos para conferir por conta própria (ADR 053).
 - Âncora no Bitcoin (OpenTimestamps) como passo gratuito do próprio usuário, a partir do hash da ponta; a âncora automática pelo servidor ficou como evolução.

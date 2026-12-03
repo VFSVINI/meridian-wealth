@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.meridianwealth.application.Quote;
 import dev.meridianwealth.domain.Candle;
+import dev.meridianwealth.domain.CandleGlitches;
 import dev.meridianwealth.application.ProviderStatus;
 import dev.meridianwealth.application.port.ProviderStatusSource;
 import dev.meridianwealth.infrastructure.resilience.ResilientExecutor;
@@ -24,6 +25,7 @@ import org.springframework.stereotype.Component;
 public class YahooClient implements ProviderStatusSource {
     public record Chart(List<Candle> candles, double price, long tsMillis) {}
 
+    private static final java.util.logging.Logger LOG = java.util.logging.Logger.getLogger(YahooClient.class.getName());
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private final HttpGateway http;
@@ -122,6 +124,9 @@ public class YahooClient implements ProviderStatusSource {
             out.add(new Candle(barTime, price(q, "open", i, c), price(q, "high", i, c),
                     price(q, "low", i, c), c, num(q, "volume", i, 0)));
         }
+        CandleGlitches.Cleaned cleaned = CandleGlitches.clean(out);
+        if (cleaned.dropped() > 0) LOG.warning("Yahoo: " + cleaned.dropped() + " barra(s) com preço fora do patamar e de volta em poucas barras descartada(s) em " + meta.path("symbol").asText("?"));
+        out = new ArrayList<>(cleaned.candles());
         double price = metaPrice;
         long t = metaTime;
         if (Double.isNaN(price) && !out.isEmpty()) price = out.get(out.size() - 1).close();
