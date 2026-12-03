@@ -459,6 +459,24 @@ class ApiIntegrationTest {
     }
 
     @SuppressWarnings("unchecked")
+    @Test void askTheDataRefusesAdviceSaysWhenItHasNoToolAndShowsTheQueriesItMade() {
+        Map<String, Object> refused = rest.getForObject("/api/agent/ask?q={q}", Map.class, "Devo comprar PETR4 agora?");
+        assertThat(refused.get("status")).isEqualTo("REFUSED");
+        assertThat((java.util.List<?>) refused.get("steps")).isEmpty();
+        Map<String, Object> none = rest.getForObject("/api/agent/ask?q={q}", Map.class, "Qual a capital da França?");
+        assertThat(none.get("status")).isEqualTo("NO_TOOL");
+        assertThat((String) none.get("message")).contains("Eu só sei consultar");
+        Map<String, Object> rates = rest.getForObject("/api/agent/ask?q={q}", Map.class, "quanto está a Selic?");
+        assertThat(rates.get("status")).isIn("ANSWERED", "NO_DATA");
+        var steps = (java.util.List<Map<String, Object>>) rates.get("steps");
+        assertThat(steps).hasSize(1);
+        assertThat(steps.get(0).get("tool")).isEqualTo("juros e inflação");
+        for (Map<String, Object> f : (java.util.List<Map<String, Object>>) steps.get(0).get("facts")) assertThat((String) f.get("source")).isNotBlank();
+        assertThat((String) rates.get("disclaimer")).contains("não é recomendação de investimento");
+        assertThat(rest.getForEntity("/api/agent/ask?q=ab", Map.class).getStatusCode().value()).isEqualTo(400);
+    }
+
+    @SuppressWarnings("unchecked")
     @Test void askTheAcademyAnswersFromTheMaterialRefusesAdviceAdmitsGapsAndRejectsBadInput() {
         Map<String, Object> ok = rest.getForObject("/api/academy/ask?q={q}", Map.class, "O que são juros compostos?");
         assertThat(ok.get("status")).isEqualTo("ANSWERED");

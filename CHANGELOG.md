@@ -9,6 +9,9 @@ Cada milestone fecha com uma tag `v0.<N>.0` e uma GitHub Release.
 ### Adicionado (documentação: página de contexto, Issue #131)
 - [`docs/CONTEXTO.md`](docs/CONTEXTO.md): leitura única de **como o sistema pensa**. Reúne, em ordem de importância, as decisões que mais pesam (dados reais e procedência, `BigDecimal` no dinheiro, arquitetura verificada por teste, livro de movimentações, segurança, resiliência dos provedores e a medição do próprio motor), o que cada uma custa, o que o sistema não faz e um mapa de leitura dos ADRs. Só cita o que já está nos ADRs e no README; nenhum código mudou.
 
+### Adicionado (item #60: Pergunte aos dados)
+- Página **Pergunte aos dados**: um agente sem IA que lê a pergunta por regras publicadas, chama as ferramentas que o sistema já tem (sinal e cotação de um ativo; Selic, CDI, IPCA e dólar PTAX do Banco Central) e mostra **as consultas feitas, com a fonte e o horário de cada número**. Recusa pedido de recomendação, diz quando não tem ferramenta para a pergunta e escreve "não informado" quando a fonte não trouxe o dado. Não calcula nada novo nem prevê. A carteira do usuário não é ferramenta (ADR 055). `GET /api/agent/ask`.
+
 ### Corrigido (Issue #135: barras com defeito da fonte)
 - A Yahoo entregava ao XPML11 três barras seguidas com fechamento cerca de 100 vezes menor (1,07 entre pregões a 110), inclusive no preço ajustado, o que distorcia volatilidade, queda máxima e a nota do motor ao vivo. Barras que saem do patamar em mais de 50% e voltam em até 10 barras agora são **descartadas** (nunca preenchidas); mudança de patamar que não volta é mantida. Corrige também o gráfico e o stress test, que usam a mesma leitura (ADR 054).
 
