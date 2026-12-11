@@ -459,6 +459,16 @@ class ApiIntegrationTest {
     }
 
     @SuppressWarnings("unchecked")
+    @Test void chartByRangeRejectsBadInputAndNeverInventsBarsWhenThereIsNoRealData() {
+        assertThat(rest.getForEntity("/api/chart/PETR4?range=2A", Map.class).getStatusCode().value()).isEqualTo(400);
+        assertThat(rest.getForEntity("/api/chart/PETR4?range=1A", Map.class).getStatusCode().value()).isIn(200, 503);
+        var unknown = rest.getForEntity("/api/chart/NAOEXISTEXYZ?range=1M", Map.class);
+        assertThat(unknown.getStatusCode().value()).isEqualTo(503);
+        assertThat((String) unknown.getBody().get("error")).contains("Nada é estimado");
+        assertThat(rest.getForEntity("/api/chart/%24%24%24?range=1M", Map.class).getStatusCode().value()).isEqualTo(400);
+    }
+
+    @SuppressWarnings("unchecked")
     @Test void browseTheCatalogPagesFiltersAndRejectsBadPaging() {
         Map<String, Object> d = rest.getForObject("/api/catalog/browse?size=20", Map.class);
         assertThat((Integer) d.get("total")).isGreaterThan(10_000);

@@ -7,8 +7,10 @@
   const ROTATE_MS = 7000;
   const CLASSES = [['todos', 'Todos'], ['acoes-br', 'Ações BR'], ['fii', 'FIIs'], ['acoes-eua', 'Ações EUA'], ['acoes-mundo', 'Ações do mundo'], ['etf', 'ETFs'],
     ['cripto', 'Cripto'], ['cambio', 'Câmbio'], ['commodity', 'Commodities'], ['indice', 'Índices']];
-  const RANGE_BARS = {'1M': 22, '3M': 66, '6M': 130};
-  const MK = {cls: 'todos', view: 'lista', feat: null, auto: true, range: '3M', spark: {}, sparkAt: 0, candles: {}, candAt: {}, raf: 0, timer: 0};
+  const RANGE_BARS = {'1M': 22, '3M': 66, '6M': 130};   // lidos das barras diárias que a tela já tem
+  /* [chave da API, rótulo]: 1M, 3M e 6M vêm das barras já carregadas; os outros vêm de /api/chart (barras dentro do dia, semanais ou mensais), só para exibir */
+  const RANGES = [['1D', '1D'], ['3D', '3D'], ['5D', '5D'], ['1M', '1M'], ['3M', '3M'], ['6M', '6M'], ['1A', '1A'], ['5A', '5A'], ['MAX', 'Máx']];
+  const MK = {cls: 'todos', view: 'lista', feat: null, auto: true, range: '3M', spark: {}, sparkAt: 0, candles: {}, candAt: {}, chart: {}, raf: 0, timer: 0};
 
   const page = () => document.querySelector('[data-page="mercados"]');
   const onPage = () => { const p = page(); return !!p && !p.hidden; };
@@ -58,8 +60,7 @@
     return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="var(--${up ? 'up' : 'down'})" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
   }
 
-  function candleSvg(cs, u) {
-    const N = RANGE_BARS[MK.range], bars = cs.slice(-N);
+  function candleSvg(bars, u, what) {
     if (bars.length < 3) return '<p class="mute">Histórico insuficiente para o gráfico.</p>';
     const W = 800, H = 250, R = 58, T = 10, B = 10, pw = W - R - 6;
     let lo = Math.min(...bars.map(c => c.low)), hi = Math.max(...bars.map(c => c.high));
@@ -72,8 +73,28 @@
       return `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${y(c.high).toFixed(1)}" y2="${y(c.low).toFixed(1)}" stroke="${col}" stroke-width="1.2"/><rect x="${(x - bw / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${col}" rx="1"/>`;
     }).join('');
     const last = bars[bars.length - 1], ly = y(last.close).toFixed(1);
-    const label = `Candles dos últimos ${bars.length} pregões de ${u.symbol}: de ${f(bars[0].close, 2)} a ${f(last.close, 2)}. A visão Tabela traz os números.`;
+    const label = `Candles de ${u.symbol} (${what}, ${bars.length} barras): de ${f(bars[0].close, 2)} a ${f(last.close, 2)}. A visão Tabela traz os números.`;
     return `<svg class="mk-candles" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${grid}${body}<line x1="0" x2="${pw}" y1="${ly}" y2="${ly}" class="last"/></svg>`;
+  }
+
+  function chartHtml(u, cs) {
+    if (RANGE_BARS[MK.range]) return cs.length ? candleSvg(cs.slice(-RANGE_BARS[MK.range]), u, MK.range) : '<span class="skel"></span>';
+    const e = MK.chart[u.symbol + '|' + MK.range];
+    if (!e || e.state === 'loading') return '<span class="skel"></span>';
+    if (e.state === 'err') return '<p class="mute">Sem dado real para este período agora. Nada é estimado. Tente outro período ou de novo em instantes.</p>';
+    return candleSvg(e.data.candles, u, e.data.rangeLabel) + `<p class="src">Barras de ${esc(e.data.barSize)}. Fonte: ${esc(e.data.source)}.</p>`;
+  }
+  async function loadChart(sym, range) {
+    if (!sym || RANGE_BARS[range]) return;
+    const key = sym + '|' + range, e = MK.chart[key];
+    if (e && (e.state === 'loading' || (e.state === 'ok' && Date.now() - e.at < 55000))) return;
+    MK.chart[key] = {state: 'loading', at: Date.now(), data: e && e.data};
+    render();
+    try {
+      const r = await fetch('/api/chart/' + encodeURIComponent(sym) + '?range=' + encodeURIComponent(range));
+      MK.chart[key] = r.ok ? {state: 'ok', at: Date.now(), data: await r.json()} : {state: 'err', at: Date.now()};
+    } catch (err) { MK.chart[key] = {state: 'err', at: Date.now()}; }
+    render();
   }
 
   /* ---------- peças de tela ---------- */
@@ -120,8 +141,8 @@
     paint($('#mkDetail'), `<div class="mk-dh"><div><h2>${esc(u.symbol)}</h2><p>${esc(u.name)} · ${esc(u.assetClass)} · ${esc(EXS[u.exchange] || u.exchange || '')}</p></div>`
       + `<div class="mk-dp"><b class="num">${money(u, c.close)}</b><small class="num ${chg == null ? '' : chg >= 0 ? 'up' : 'dn'}">${chg == null ? 'variação não informada' : (chg >= 0 ? '+' : '') + f(chg * 100) + '%'}</small></div></div>`
       + `<div class="mk-chips">${freshChip(r)}<span class="cs-chip cy">Fonte: ${esc(r.source)}</span><span class="cs-chip">${esc(quoteWhen(r))}</span>${isStale(r) ? '<span class="cs-chip dn">desatualizada</span>' : ''}</div>`
-      + `<div class="mk-ranges" role="group" aria-label="Período do gráfico">${Object.keys(RANGE_BARS).map(k => `<button type="button" data-mkr="${k}" aria-pressed="${MK.range === k}">${k}</button>`).join('')}</div>`
-      + `<div class="mk-chart">${cs.length ? candleSvg(cs, u) : '<span class="skel"></span>'}</div>`
+      + `<div class="mk-ranges" role="group" aria-label="Período do gráfico">${RANGES.map(([k, l]) => `<button type="button" data-mkr="${k}" aria-pressed="${MK.range === k}">${l}</button>`).join('')}</div>`
+      + `<div class="mk-chart">${chartHtml(u, cs)}</div>`
       + (last ? `<p class="mk-ohlc num">${esc(new Date(last.time).toLocaleDateString('pt-BR'))} <span>A ${f(last.open, 4)}</span> <span>Máx ${f(last.high, 4)}</span> <span>Mín ${f(last.low, 4)}</span> <span class="${last.close >= last.open ? 'up' : 'dn'}">F ${f(last.close, 4)}</span></p>` : '')
       + read + (A ? metricCards(A) : '')
       + `<div class="mk-foot"><span>Indicadores e leitura calculados aqui sobre dados reais. Não é ordem nem recomendação.</span><button type="button" class="mk-btn go" data-mko="${esc(u.symbol)}">Abrir análise completa <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>`);
@@ -170,6 +191,7 @@
     MK.feat = sym;
     if (fromUser && MK.auto) { MK.auto = false; }
     loadCandles(sym);
+    loadChart(sym, MK.range);
     autoUi(); progress(MK.auto && !reduced.matches);
     render();
   }
@@ -191,7 +213,7 @@
       if (!MK.feat || !list.some(u => u.symbol === MK.feat)) {
         const pick = withData(list).find(u => u.symbol === sel) || withData(list)[0] || list[0];
         MK.feat = pick ? pick.symbol : null;
-        if (MK.feat) loadCandles(MK.feat);
+        if (MK.feat) { loadCandles(MK.feat); loadChart(MK.feat, MK.range); }
       }
       pills();
       if (MK.view === 'lista') { items(list); detail(list); }
@@ -213,7 +235,7 @@
     const c = e.target.closest('[data-mkc]'); if (c) { MK.cls = c.dataset.mkc; MK.feat = null; render(); return; }
     const v = e.target.closest('[data-mkv]'); if (v) { setView(v.dataset.mkv); return; }
     const it = e.target.closest('[data-mks]'); if (it) { feature(it.dataset.mks, true); return; }
-    const rg = e.target.closest('[data-mkr]'); if (rg) { MK.range = rg.dataset.mkr; render(); return; }
+    const rg = e.target.closest('[data-mkr]'); if (rg) { MK.range = rg.dataset.mkr; render(); loadChart(MK.feat, MK.range); return; }
     if (e.target.closest('#mkPause')) { MK.auto = !MK.auto; autoUi(); progress(MK.auto && !reduced.matches); return; }
     const o = e.target.closest('[data-mko]'); if (o) { const s = o.dataset.mko; openAsset(s).then(ok => { if (ok) { select(s); go('cockpit'); } }); }
   });
@@ -227,6 +249,6 @@
   }
   addEventListener('hashchange', onRoute);
   setInterval(rotate, ROTATE_MS);
-  setInterval(() => { if (onPage()) { loadSpark(); loadCandles(MK.feat); } }, 60000);
+  setInterval(() => { if (onPage()) { loadSpark(); loadCandles(MK.feat); loadChart(MK.feat, MK.range); } }, 60000);
   autoUi(); onRoute();
 })();

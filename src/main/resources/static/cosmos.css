@@ -668,3 +668,6 @@ h3.sub .src{letter-spacing:0;text-transform:none;font-weight:400}
 .ct-hero-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s3)}.ct-hero-g span{display:block;font-size:13px;color:var(--text-2)}.ct-hero-g b{font:500 clamp(20px,2.6vw,32px) var(--mono);overflow-wrap:anywhere}.ct-hero small{display:block;margin-top:var(--s2);color:var(--text-3);line-height:1.5}
 .ct-total td{border-top:2px solid var(--line-2);font-weight:600}.op-chk{display:flex;gap:var(--s2);align-items:center;font-size:14px}.op-chk input{width:20px;height:20px}
 @media(max-width:640px){.ct-hero-g{grid-template-columns:1fr}}
+
+/* Períodos do gráfico de Mercados (#147): nove botões quebram linha em vez de estourar a tela */
+.mk-ranges{display:flex;flex-wrap:wrap;gap:var(--s2)}.mk-ranges button{padding:8px 14px;min-height:40px}
