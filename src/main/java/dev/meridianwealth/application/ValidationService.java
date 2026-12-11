@@ -91,7 +91,7 @@ public class ValidationService {
         Instant now = clock.instant();
         boolean stale = r == null || now.isAfter(r.computedAt().plus(TTL));
         if (stale && now.isAfter(failedAt.plus(Duration.ofMinutes(2))) && computing.compareAndSet(false, true)) {
-            Thread.startVirtualThread(() -> {
+            Thread worker = new Thread(() -> {
                 try {
                     Result fresh = compute();
                     cached.set(fresh);
@@ -105,9 +105,24 @@ public class ValidationService {
                 } finally {
                     computing.set(false);
                 }
-            });
+            }, "validation-compute");
+            worker.setDaemon(true);
+            worker.setPriority(Thread.MIN_PRIORITY);
+            worker.start();
         }
         return new View(computing.get(), cached.get());
+    }
+
+    /** Trabalhadores do cálculo: no máximo 2 e nunca mais que as CPUs. São threads comuns (não virtuais), para o sistema operacional repartir a CPU com o servidor web. */
+    static int workers() { return Math.max(1, Math.min(2, Runtime.getRuntime().availableProcessors())); }
+
+    private static final java.util.concurrent.atomic.AtomicInteger WORKER_SEQ = new java.util.concurrent.atomic.AtomicInteger();
+
+    static Thread workerThread(Runnable r) {
+        Thread t = new Thread(r, "validation-worker-" + WORKER_SEQ.incrementAndGet());
+        t.setDaemon(true);
+        t.setPriority(Thread.MIN_PRIORITY);
+        return t;
     }
 
     /** Calcula agora, de forma síncrona (o serviço em segundo plano e os testes usam esta). */
@@ -121,7 +136,7 @@ public class ValidationService {
         }
         record Prepared(String symbol, double[] closes, double[] scores) {}
         List<Prepared> prepared = new ArrayList<>();
-        try (var pool = Executors.newVirtualThreadPerTaskExecutor()) {
+        try (var pool = Executors.newFixedThreadPool(workers(), ValidationService::workerThread)) {
             List<Future<Prepared>> jobs = new ArrayList<>();
             for (AssetHistory a : assets) {
                 if (a.candles().size() < TimingEngine.MIN_BARS + HORIZONS[0] + 3) continue;

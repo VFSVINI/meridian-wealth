@@ -9,6 +9,9 @@ Cada milestone fecha com uma tag `v0.<N>.0` e uma GitHub Release.
 ### Adicionado (documentação: página de contexto, Issue #131)
 - [`docs/CONTEXTO.md`](docs/CONTEXTO.md): leitura única de **como o sistema pensa**. Reúne, em ordem de importância, as decisões que mais pesam (dados reais e procedência, `BigDecimal` no dinheiro, arquitetura verificada por teste, livro de movimentações, segurança, resiliência dos provedores e a medição do próprio motor), o que cada uma custa, o que o sistema não faz e um mapa de leitura dos ADRs. Só cita o que já está nos ADRs e no README; nenhum código mudou.
 
+### Corrigido (Issue #151: o site travava enquanto a validação calculava)
+- Com as threads virtuais ligadas no Spring, as requisições dividiam poucos threads portadores com os cálculos pesados, e o teste de saúde chegou a **6,84 s** durante a Validação do motor com 1 CPU (o Render derruba com 5 s e mandou o e-mail "Server failure detected"). As requisições agora rodam em threads comuns e o cálculo da validação em threads comuns, daemon e de baixa prioridade, com no máximo 2 trabalhadores: o mesmo roteiro mede **0,03 s** (ADR 057).
+
 ### Alterado (Issue #149: Cripto ao vivo com todas as moedas)
 - O painel **Ao vivo** da página Cripto deixou de ter três botões fixos (BTC, ETH, SOL): agora mostra **todas as 12 criptos do stream em tempo real** e uma **busca entre as cerca de 390 moedas** que a Coinbase negocia em dólar, com nome (`GET /api/crypto/coins`).
 - Moeda fora do stream mostra o **gráfico do dia** (barras de 5 minutos, direto da Coinbase), atualizado a cada minuto, e a tela diz que não é o stream em tempo real; sem dado, escreve "não informado" e não estima nada. A Yahoo não serve de fonte aqui porque usa códigos diferentes para muitas moedas (por exemplo, UNI7083-USD).

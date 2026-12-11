@@ -140,6 +140,25 @@ class ValidationServiceTest {
         assertThat(waitReady(bad).result()).as("o resultado aparece mesmo se o selo falhou").isNotNull();
     }
 
+    @Test void theHeavyComputationRunsOnLowPriorityDaemonPlatformThreadsNeverOnVirtualOnes() throws Exception {
+        java.util.concurrent.atomic.AtomicReference<Thread> seen = new java.util.concurrent.atomic.AtomicReference<>();
+        ValidationService s = new ValidationService(() -> List.of(asset("A", 1, 400)), new TimingEngine(), new MutableClock(NOW), r -> seen.set(Thread.currentThread()));
+        s.view();
+        waitReady(s);
+        waitUntil(() -> seen.get() != null);
+        Thread t = seen.get();
+        assertThat(t.isVirtual()).as("virtual não é preemptada e travava o servidor inteiro").isFalse();
+        assertThat(t.isDaemon()).isTrue();
+        assertThat(t.getName()).isEqualTo("validation-compute");
+        assertThat(t.getPriority()).isEqualTo(Thread.MIN_PRIORITY);
+        Thread w = ValidationService.workerThread(() -> { });
+        assertThat(w.isVirtual()).isFalse();
+        assertThat(w.isDaemon()).isTrue();
+        assertThat(w.getPriority()).isEqualTo(Thread.MIN_PRIORITY);
+        assertThat(w.getName()).startsWith("validation-worker-");
+        assertThat(ValidationService.workers()).isBetween(1, 2);
+    }
+
     private static Candle candle(int day, double close) { return new Candle(day * 86_400_000L, close, close, close, close, 1); }
 
     private static List<Candle> flatWithMove(int n, double move) {
