@@ -7,6 +7,8 @@ import dev.meridianwealth.application.CompositionService;
 import dev.meridianwealth.application.AcademyService;
 import dev.meridianwealth.application.AgentService;
 import dev.meridianwealth.application.ChartRangeService;
+import dev.meridianwealth.application.CryptoCoinsService;
+import dev.meridianwealth.application.port.CryptoCoinsPort;
 import dev.meridianwealth.application.port.RangeChartPort;
 import dev.meridianwealth.application.CatalogBrowseService;
 import dev.meridianwealth.application.port.CatalogBrowsePort;
@@ -124,6 +126,11 @@ public class ApplicationConfig {
     @Bean
     ChartRangeService chartRangeService(RangeChartPort port, Clock brasiliaClock) {
         return new ChartRangeService(port, brasiliaClock);
+    }
+
+    @Bean
+    CryptoCoinsService cryptoCoinsService(CryptoCoinsPort port, Clock brasiliaClock) {
+        return new CryptoCoinsService(port, brasiliaClock);
     }
 
     @Bean
