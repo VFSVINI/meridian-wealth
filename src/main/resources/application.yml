@@ -8,7 +8,9 @@ spring:
           no-cache: true        # o navegador sempre revalida (Last-Modified): um deploy novo nunca deixa JS e CSS antigos presos no cache do usuário
   threads:
     virtual:
-      enabled: true
+      # Desligado de propósito: com threads virtuais as requisições dividem poucos threads portadores (1 na CPU do plano gratuito) com os cálculos pesados, e uma thread virtual
+      # presa numa conta não é interrompida; o teste de saúde chegou a 6,8 s (medido) e o Render derruba com 5 s. Threads comuns são repartidas pelo sistema operacional.
+      enabled: false
   task:
     scheduling:
       pool:
