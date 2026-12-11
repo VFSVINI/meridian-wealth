@@ -6,7 +6,7 @@ const LW=window.LightweightCharts;
 const CK={chart:null,candle:null,volume:null,bbU:null,bbL:null,bbM:null,sma:null,lines:[],sym:null,key:null,sig:'',range:'6M',mode:'area',lineHost:null,show:{bb:false,sma:false,entry:true,targets:true,invalid:true},byTime:new Map()};
 /* formata um tempo já deslocado (ver ckBars): o valor é a hora local do navegador escrita como se fosse UTC */
 const ckWhen=(t,o)=>new Date(t*1000).toLocaleString('pt-BR',{timeZone:'UTC',...o});
-const CK_DAYS={'1M':31,'3M':92,'6M':183,'1A':366};
+const CK_DAYS={'1M':31,'3M':92,'6M':183,'1A':366,'2A':732};
 function ckColors(){
   const cs=getComputedStyle(document.documentElement),K=n=>cs.getPropertyValue(n).trim();
   return{text:K('--text-2'),mute:K('--text-3'),line:K('--line'),up:K('--up'),down:K('--down'),warn:K('--warn'),info:K('--info'),gold:K('--gold')};

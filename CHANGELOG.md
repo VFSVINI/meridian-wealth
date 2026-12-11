@@ -9,6 +9,10 @@ Cada milestone fecha com uma tag `v0.<N>.0` e uma GitHub Release.
 ### Adicionado (documentação: página de contexto, Issue #131)
 - [`docs/CONTEXTO.md`](docs/CONTEXTO.md): leitura única de **como o sistema pensa**. Reúne, em ordem de importância, as decisões que mais pesam (dados reais e procedência, `BigDecimal` no dinheiro, arquitetura verificada por teste, livro de movimentações, segurança, resiliência dos provedores e a medição do próprio motor), o que cada uma custa, o que o sistema não faz e um mapa de leitura dos ADRs. Só cita o que já está nos ADRs e no README; nenhum código mudou.
 
+### Adicionado (Issue #147: períodos de gráfico)
+- O gráfico de Mercados ganha **1D, 3D, 5D, 1A, 5A e Máx**, além de 1M, 3M e 6M. Os curtos usam barras dentro do dia (5 e 30 minutos), o de 1 ano usa barras diárias, o de 5 anos usa semanais e o Máx usa mensais, para o gráfico caber. `GET /api/chart/{ativo}?range=`, só para exibir (o motor segue com o próprio histórico), com cache e "sem dado real, nada é estimado" quando a fonte não responde.
+- O cockpit ganha **2A** sobre o histórico de dois anos que ele já carrega.
+
 ### Alterado (Issue #145: Minha Carteira mais simples)
 - **Minha posição total** no topo da Visão geral: quanto está **hoje**, quanto foi **investido** e quanto **cresceu ou diminuiu** (em reais e em percentual). Soma só as posições com cotação e custo em reais ao mesmo tempo, e o texto diz quantas entraram; as outras ficam como "não informado".
 - Tabela de posições com a coluna **Investido**, **Valor hoje**, **Cresceu ou diminuiu** por ativo e uma linha de **Total**.
