@@ -459,6 +459,19 @@ class ApiIntegrationTest {
     }
 
     @SuppressWarnings("unchecked")
+    @Test void cryptoCoinsListsTheCoinbaseDollarPairsMarksTheLiveOnesAndNeverInventsWhenTheSourceIsDown() {
+        Map<String, Object> d = rest.getForObject("/api/crypto/coins?q=btc", Map.class);
+        assertThat((String) d.get("notice")).contains("sem o stream em tempo real");
+        var coins = (java.util.List<Map<String, Object>>) d.get("coins");
+        if (Boolean.TRUE.equals(d.get("available"))) {
+            assertThat(coins).anyMatch(c -> "BTC-USD".equals(c.get("symbol")) && Boolean.TRUE.equals(c.get("live")));
+        } else {
+            assertThat(coins).isEmpty();
+        }
+        assertThat(rest.getForEntity("/api/crypto/coins?limit=0", Map.class).getStatusCode().is4xxClientError()).isTrue();
+    }
+
+    @SuppressWarnings("unchecked")
     @Test void chartByRangeRejectsBadInputAndNeverInventsBarsWhenThereIsNoRealData() {
         assertThat(rest.getForEntity("/api/chart/PETR4?range=2A", Map.class).getStatusCode().value()).isEqualTo(400);
         assertThat(rest.getForEntity("/api/chart/PETR4?range=1A", Map.class).getStatusCode().value()).isIn(200, 503);

@@ -671,3 +671,6 @@ h3.sub .src{letter-spacing:0;text-transform:none;font-weight:400}
 
 /* Períodos do gráfico de Mercados (#147): nove botões quebram linha em vez de estourar a tela */
 .mk-ranges{display:flex;flex-wrap:wrap;gap:var(--s2)}.mk-ranges button{padding:8px 14px;min-height:40px}
+
+/* Cripto: busca entre todas as moedas (#149) */
+.cr-find{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s3);align-items:center;margin:var(--s3) 0}.cr-find input{flex:1 1 280px;min-width:0}

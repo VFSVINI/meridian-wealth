@@ -310,8 +310,9 @@
     <section class="page" data-page="cripto" hidden>
       <div class="ph"><p class="eyebrow">Cripto · 24 horas, todos os dias</p><h1>O que está acontecendo no cripto agora, a qualquer hora?</h1><p class="lede">Cripto negocia sem parar, de madrugada e no fim de semana. Veja o ritmo do dia, as moedas lado a lado e o que mudou.</p></div>
       <section class="cr-card cr-gold"><p class="gp-k"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span>Ao vivo</span><span class="cs-chip cy" id="crSrc">conectando…</span><span class="mk-pills cr-tabs" id="crTabs" role="group" aria-label="Moeda ao vivo"></span></p>
-        <div class="banner-info">Cotações reais pelo stream da bolsa conectada, com fonte e horário. O gráfico mostra os preços desde que você abriu a página; o stream não traz negócio a negócio nem o lado de compra e venda.</div>
-        <div class="cr-livegrid"><div><div class="cr-price" id="crPrice"></div><div id="crChart" class="cr-chart"></div><p class="cr-stats" id="crStats"></p></div>
+        <div class="cr-find"><label class="sr-only" for="crFind">Buscar entre todas as moedas</label><input id="crFind" list="crAll" autocomplete="off" maxlength="40" placeholder="Buscar entre todas as moedas (ex.: Uniswap, UNI, Aave)"><datalist id="crAll"></datalist><span class="src" id="crFindNote"></span></div>
+        <div class="banner-info">Cotações reais pelo stream da bolsa conectada, com fonte e horário, para as moedas do painel. As demais moedas da Coinbase aparecem pela busca, com o gráfico do dia, atualizado a cada minuto e sem o stream em tempo real. O gráfico ao vivo mostra os preços desde que você abriu a página; o stream não traz negócio a negócio nem o lado de compra e venda.</div>
+        <div class="cr-livegrid"><div><div class="cr-price" id="crPrice"></div><div id="crChart" class="cr-chart"></div><p class="cr-stats" id="crStats"></p><p class="src" id="crLive" aria-live="polite"></p></div>
           <div><p class="sh-k">Últimas cotações</p><ul class="cr-trades" id="crTrades" aria-live="off"></ul></div></div></section>
       <div class="cr-two">
         <section class="cr-card"><p class="gp-k"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Relógio de 24 horas</span><span class="cs-chip cy" id="crClkSrc">dado real</span></p>

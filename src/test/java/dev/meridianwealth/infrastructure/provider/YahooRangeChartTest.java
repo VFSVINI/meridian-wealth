@@ -43,8 +43,15 @@ class YahooRangeChartTest {
     }
 
     @Test void aSymbolWithoutAYahooCodeOrUnknownGivesNoChartInsteadOfAnError() {
-        YahooRangeChart c = new YahooRangeChart(new YahooClient((url, h) -> { throw new java.io.IOException("não deve chamar"); }));
+        YahooRangeChart c = new YahooRangeChart(new YahooClient((url, h) -> { throw new java.io.IOException("não deve chamar"); }), new dev.meridianwealth.infrastructure.crypto.CoinbaseCandleChart((url, h) -> { throw new java.io.IOException("fora"); }));
         assertThat(c.chart("NAO_EXISTE_XYZ", ChartRange.M1)).isEmpty();
         assertThat(c.chart("PETR4", ChartRange.M1)).as("a fonte falhou: vazio, sem exceção").isEmpty();
+    }
+
+    @Test void theYahooCodeComesFromTheRegistryAndUnknownSymbolsGetNone() {
+        assertThat(YahooRangeChart.yahooCode("PETR4")).isEqualTo("PETR4.SA");
+        assertThat(YahooRangeChart.yahooCode("NAOEXISTE")).isNull();
+        assertThat(YahooRangeChart.yahooCode("DOGE-EUR")).isNull();
+        assertThat(YahooRangeChart.yahooCode(null)).isNull();
     }
 }

@@ -4,7 +4,8 @@
    a "galáxia" e a "dominância" usam o volume negociado em 24 h, e dizem isso. Depende de app.js (rows, universe, openAsset, hasData, $, esc, f). Sem global novo. */
 (function () {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const LIVE = ['BTC', 'ETH', 'SOL'];
+  /* moedas do stream em tempo real: todas as criptos do painel; as demais moedas da Coinbase vêm pela busca, com gráfico do dia e atraso */
+  const liveSyms = () => { const l = universe.filter(u => u.assetClass === 'Cripto').map(u => u.symbol); return l.length ? l : ['BTC', 'ETH', 'SOL']; };
   const ABOUT = {
     BTC: 'A moeda digital mais antiga e a maior. Muita gente a vê como "ouro digital", mas o preço oscila bastante.',
     ETH: 'Rede onde rodam contratos e aplicativos. A moeda paga as taxas de uso da rede.',
@@ -19,7 +20,7 @@
     LTC: 'Criada como uma "versão mais leve" do Bitcoin, com confirmações mais rápidas.',
     TRX: 'Moeda de uma rede muito usada para movimentar moedas estáveis.'
   };
-  const CR = {ins: null, insAt: 0, hour: null, coin: 'BTC', win: '24h', range: '7d', live: 'BTC', paused: false, buf: [], trades: [], spark: null, sparkAt: 0, pick: 'BTC', timer: 0};
+  const CR = {ins: null, insAt: 0, hour: null, coin: 'BTC', win: '24h', range: '7d', live: 'BTC', other: null, otherData: null, otherAt: 0, otherErr: false, coins: null, coinsAt: 0, paused: false, buf: [], trades: [], spark: null, sparkAt: 0, pick: 'BTC', timer: 0};
   const onPage = () => { const p = document.querySelector('[data-page="cripto"]'); return !!p && !p.hidden; };
   const ND = '<span class="gap">não informado</span>';
   const usd = v => 'US$ ' + f(v, v >= 100 ? 2 : v >= 1 ? 3 : 4);
@@ -83,7 +84,7 @@
 
   /* ---------- ao vivo ---------- */
   function sample() {
-    if (!onPage() || CR.paused) return;
+    if (!onPage() || CR.paused || CR.other) return;
     const r = rows[CR.live]; if (!r || !hasData(r)) return;
     const p = r.candle.close, last = CR.buf[CR.buf.length - 1];
     CR.buf.push(p); if (CR.buf.length > 120) CR.buf.shift();
@@ -103,7 +104,8 @@
   }
   function live() {
     const u = universe.find(x => x.symbol === CR.live), r = rows[CR.live];
-    paint($('#crTabs'), LIVE.map(s => `<button type="button" class="mk-pill" data-crl="${s}" aria-pressed="${CR.live === s}">${s}</button>`).join('') + `<button type="button" class="mk-pill" data-crl="pause" aria-pressed="${CR.paused}">${CR.paused ? 'Retomar' : 'Pausar'}</button>`);
+    paint($('#crTabs'), liveSyms().map(s => `<button type="button" class="mk-pill" data-crl="${s}" aria-pressed="${!CR.other && CR.live === s}">${s}</button>`).join('') + `<button type="button" class="mk-pill" data-crl="pause" aria-pressed="${CR.paused}">${CR.paused ? 'Retomar' : 'Pausar'}</button>`);
+    if (CR.other) { liveOther(); return; }
     if (!r || !hasData(r) || !CR.buf.length) { $('#crLive').innerHTML = '<p class="mute">Sem cotação ao vivo deste ativo agora: ' + ND + '.</p>'; return; }
     const first = CR.buf[0], p = CR.buf[CR.buf.length - 1], d = first > 0 ? p / first - 1 : null;
     $('#crSrc').textContent = r.source + (r.freshness === 'REAL_TIME' ? ' · tempo real' : ' · ' + (r.freshness || ''));
@@ -111,6 +113,55 @@
     paint($('#crChart'), lineSvg(CR.buf.length > 1 ? CR.buf : [p, p], 640, 220, true));
     $('#crStats').innerHTML = `<span>máxima da janela <b class="num">${usd(Math.max(...CR.buf))}</b></span><span>mínima <b class="num">${usd(Math.min(...CR.buf))}</b></span><span>amostras <b class="num">${CR.buf.length}</b></span>`;
     paint($('#crTrades'), CR.trades.map(t => `<li><span class="num">${t.t.toLocaleTimeString('pt-BR')}</span><b class="num ${t.up == null ? '' : t.up ? 'up' : 'dn'}">${usd(t.p)}</b><span class="${t.up == null ? '' : t.up ? 'up' : 'dn'}">${t.up == null ? '·' : t.up ? '▲ subiu' : '▼ caiu'}</span></li>`).join(''));
+  }
+
+  /* ---------- moeda fora do stream: gráfico do dia com atraso, atualizado a cada minuto ---------- */
+  async function loadOther() {
+    const pair = CR.other; if (!pair) return;
+    CR.otherAt = Date.now();
+    try {
+      const r = await fetch('/api/chart/' + encodeURIComponent(pair) + '?range=1D');
+      if (pair !== CR.other) return;
+      if (r.ok) { CR.otherData = await r.json(); CR.otherErr = false; } else { CR.otherData = null; CR.otherErr = true; }
+    } catch (e) { if (pair === CR.other) { CR.otherData = null; CR.otherErr = true; } }
+    live();
+  }
+  function liveOther() {
+    const pair = CR.other, d = CR.otherData, name = (CR.coins || []).find(c => c.symbol === pair);
+    $('#crSrc').textContent = (d ? d.source : 'gráfico do dia') + ' · barras de ' + (d ? d.barSize : '5 min') + ' (sem o stream em tempo real)';
+    if (!d) {
+      $('#crPrice').innerHTML = ''; $('#crStats').innerHTML = ''; $('#crTrades').innerHTML = ''; $('#crChart').innerHTML = '';
+      $('#crLive').innerHTML = CR.otherErr ? `<p class="mute">Sem gráfico do dia para ${esc(pair)} agora: ${ND}. Nada é estimado.</p>` : '<span class="skel"></span>';
+      return;
+    }
+    const cs = d.candles, closes = cs.map(c => c.close), first = closes[0], p = closes[closes.length - 1], dlt = first > 0 ? p / first - 1 : null;
+    $('#crPrice').innerHTML = `<b class="num">${usd(p)}</b><small class="num ${cls(dlt)}">${dlt == null ? '' : signed(dlt, 2) + ' no dia'}</small><small>USD · ${esc(name ? name.name : pair)}</small>`;
+    paint($('#crChart'), lineSvg(closes.length > 1 ? closes.slice(-150) : [p, p], 640, 220, true));
+    $('#crStats').innerHTML = `<span>máxima do dia <b class="num">${usd(Math.max(...cs.map(c => c.high)))}</b></span><span>mínima <b class="num">${usd(Math.min(...cs.map(c => c.low)))}</b></span><span>barras de ${esc(d.barSize)} <b class="num">${closes.length}</b></span>`;
+    paint($('#crTrades'), cs.slice(-8).reverse().map((c, i, a) => { const prev = a[i + 1], up = prev ? c.close >= prev.close : null; return `<li><span class="num">${new Date(c.time).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})}</span><b class="num ${up == null ? '' : up ? 'up' : 'dn'}">${usd(c.close)}</b><span class="${up == null ? '' : up ? 'up' : 'dn'}">${up == null ? '·' : up ? '▲' : '▼'}</span></li>`; }).join(''));
+    $('#crLive').innerHTML = `<p class="src">Esta moeda não está no stream em tempo real: o gráfico mostra as barras de ${esc(d.barSize)} do dia, de ${esc(d.source)}, e se atualiza a cada minuto. O preço pode estar alguns minutos atrás do mercado.</p>`;
+  }
+  async function loadCoins() {
+    if (CR.coins || Date.now() - CR.coinsAt < 15000) return;
+    CR.coinsAt = Date.now();
+    try {
+      const r = await fetch('/api/crypto/coins');
+      if (!r.ok) return;
+      const d = await r.json();
+      if (!d.coins || !d.coins.length) { $('#crFindNote').textContent = 'Lista de moedas indisponível agora: tentando de novo.'; return; }
+      CR.coins = d.coins;
+      $('#crAll').innerHTML = d.coins.map(c => `<option value="${esc(c.symbol)}" label="${esc(c.name)}"></option>`).join('');
+      $('#crFindNote').textContent = d.count + ' moedas da Coinbase';
+    } catch (e) { /* sem lista: o painel segue com as moedas do stream e tenta de novo */ }
+  }
+  function pickCoin(text) {
+    const t = text.trim().toLowerCase(); if (!t) return;
+    if (!CR.coins) { $('#crFindNote').textContent = 'Lista de moedas indisponível agora: tente de novo em instantes.'; return; }
+    const c = CR.coins.find(x => x.symbol.toLowerCase() === t || x.base.toLowerCase() === t || x.name.toLowerCase() === t); if (!c) { $('#crFindNote').textContent = 'Moeda não encontrada na lista da Coinbase.'; return; }
+    $('#crFindNote').textContent = CR.coins.length + ' moedas da Coinbase';
+    CR.buf = []; CR.trades = [];
+    if (c.live && liveSyms().includes(c.base)) { CR.live = c.base; CR.other = null; CR.otherData = null; sample(); live(); }
+    else { CR.other = c.symbol; CR.otherData = null; CR.otherErr = false; live(); loadOther(); }
   }
 
   /* ---------- preço da moeda escolhida ---------- */
@@ -185,7 +236,7 @@
     priceChart(list); live(); clock(); fear();
   }
   document.addEventListener('click', e => {
-    const l = e.target.closest('[data-crl]'); if (l) { if (l.dataset.crl === 'pause') CR.paused = !CR.paused; else { CR.live = l.dataset.crl; CR.buf = []; CR.trades = []; sample(); } live(); return; }
+    const l = e.target.closest('[data-crl]'); if (l) { if (l.dataset.crl === 'pause') CR.paused = !CR.paused; else { CR.live = l.dataset.crl; CR.other = null; CR.otherData = null; CR.buf = []; CR.trades = []; sample(); } live(); return; }
     const w = e.target.closest('[data-crw]'); if (w) { CR.win = w.dataset.crw; render(); return; }
     const r = e.target.closest('[data-crr]'); if (r) { CR.range = r.dataset.crr; render(); return; }
     const c = e.target.closest('[data-crc]'); if (c) { CR.pick = c.dataset.crc; render(); return; }
@@ -193,9 +244,10 @@
     const a = e.target.closest('[data-cra]'); if (a && typeof openAsset === 'function') openAsset(a.dataset.cra);
   });
   document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('#crGal [data-crc], #crClock [data-crh]')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', {bubbles: true})); } });
-  async function boot() { await Promise.all([loadSpark(), loadIns()]); render(); }
+  async function boot() { await Promise.all([loadSpark(), loadIns(), loadCoins()]); render(); }
+  document.addEventListener('change', e => { if (e.target && e.target.id === 'crFind') { pickCoin(e.target.value); } });
   addEventListener('hashchange', () => { if ((location.hash.match(/^#\/([a-z]+)/) || [])[1] === 'cripto') setTimeout(boot, 300); });
   setInterval(sample, 1000);
-  setInterval(() => { if (onPage()) { loadSpark(); loadIns(); render(); } }, 5000);
+  setInterval(() => { if (onPage()) { loadSpark(); loadIns(); render(); loadCoins(); if (CR.other && !CR.paused && Date.now() - CR.otherAt > 60000) loadOther(); } }, 5000);
   setTimeout(() => { if (onPage()) boot(); }, 1500);
 })();

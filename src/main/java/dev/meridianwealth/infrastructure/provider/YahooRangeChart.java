@@ -18,7 +18,12 @@ public class YahooRangeChart implements RangeChartPort {
     private static final Logger LOG = Logger.getLogger(YahooRangeChart.class.getName());
     private final YahooClient yahoo;
 
-    public YahooRangeChart(YahooClient yahoo) { this.yahoo = yahoo; }
+    private final dev.meridianwealth.infrastructure.crypto.CoinbaseCandleChart coinbase;
+
+    public YahooRangeChart(YahooClient yahoo, dev.meridianwealth.infrastructure.crypto.CoinbaseCandleChart coinbase) {
+        this.yahoo = yahoo;
+        this.coinbase = coinbase;
+    }
 
     /** {range, interval} da Yahoo; o 3D vem do 5D e é cortado nos três últimos dias. */
     static String[] spec(ChartRange r) {
@@ -43,13 +48,20 @@ public class YahooRangeChart implements RangeChartPort {
         return candles.stream().filter(c -> !Instant.ofEpochMilli(c.time()).atZone(zone).toLocalDate().isBefore(from)).toList();
     }
 
+    /** Código na Yahoo: o do cadastro do ativo (universo curado ou catálogo); nulo se o ativo não existe ou não tem código lá. */
+    static String yahooCode(String symbol) {
+        return Universe.resolve(symbol).map(e -> e.symbols().yahoo()).orElse(null);
+    }
+
     @Override
     public Optional<Chart> chart(String symbol, ChartRange range) {
-        Optional<Universe.Entry> e = Universe.resolve(symbol);
-        if (e.isEmpty() || e.get().symbols().yahoo() == null) return Optional.empty();
+        /* moeda fora do painel (par em dólar da lista da Coinbase): as barras vêm da própria Coinbase, porque a Yahoo usa outros códigos para muitas delas */
+        if (Universe.resolve(symbol).isEmpty()) return coinbase.chart(symbol, range);
+        String code = yahooCode(symbol);
+        if (code == null) return Optional.empty();
         String[] spec = spec(range);
         try {
-            YahooClient.Dated d = yahoo.chartRange(e.get().symbols().yahoo(), spec[0], spec[1]);
+            YahooClient.Dated d = yahoo.chartRange(code, spec[0], spec[1]);
             List<Candle> candles = range == ChartRange.D3 ? lastDays(d.chart().candles(), d.zone(), 3) : d.chart().candles();
             if (candles.size() < 2) return Optional.empty();
             return Optional.of(new Chart(range, "Yahoo (atraso típico de 15 minutos)", d.zone().getId(), candles));
