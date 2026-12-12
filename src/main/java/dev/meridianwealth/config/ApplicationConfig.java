@@ -12,6 +12,8 @@ import dev.meridianwealth.application.port.CryptoCoinsPort;
 import dev.meridianwealth.application.port.RangeChartPort;
 import dev.meridianwealth.application.CatalogBrowseService;
 import dev.meridianwealth.application.port.CatalogBrowsePort;
+import dev.meridianwealth.application.FundsBrowseService;
+import dev.meridianwealth.application.port.FundsBrowsePort;
 import dev.meridianwealth.application.ForecastService;
 import dev.meridianwealth.application.CryptoInsightsService;
 import dev.meridianwealth.application.port.CorpusPort;
@@ -121,6 +123,11 @@ public class ApplicationConfig {
     @Bean
     CatalogBrowseService catalogBrowseService(CatalogBrowsePort catalog, MarketService market) {
         return new CatalogBrowseService(catalog, market);
+    }
+
+    @Bean
+    FundsBrowseService fundsBrowseService(FundsBrowsePort funds) {
+        return new FundsBrowseService(funds);
     }
 
     @Bean
