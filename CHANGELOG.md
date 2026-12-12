@@ -6,6 +6,11 @@ Cada milestone fecha com uma tag `v0.<N>.0` e uma GitHub Release.
 
 ## [Não lançado]
 
+### Adicionado (Issue #153: catálogo de fundos abertos da CVM, etapa 1)
+- Visão **Fundos** em Mercados: cerca de **11,8 mil classes de fundos abertos** (renda fixa, multimercado, ações, cambial...), incluindo os de BTG, Itaú, Bradesco, Safra, Santander e Caixa, com busca por nome, gestor, administrador ou CNPJ e filtro por classe e por instituição (`GET /api/funds/browse`).
+- O cadastro vem do registro de fundos da CVM (Resolução CVM 175) por `scripts/build-funds.py`, versionado em `catalog/funds.tsv`: **nenhuma cota, taxa ou rentabilidade**. A tela avisa que a cota de fundo aberto é diária (D+1 ou D+2), sem preço em tempo real, e escreve "não informado" onde não há dado (ADR 058).
+- Fora desta entrega: histórico de cota contra o CDI (etapa 2) e carteira valorizada pela cota (etapa 3).
+
 ### Adicionado (documentação: página de contexto, Issue #131)
 - [`docs/CONTEXTO.md`](docs/CONTEXTO.md): leitura única de **como o sistema pensa**. Reúne, em ordem de importância, as decisões que mais pesam (dados reais e procedência, `BigDecimal` no dinheiro, arquitetura verificada por teste, livro de movimentações, segurança, resiliência dos provedores e a medição do próprio motor), o que cada uma custa, o que o sistema não faz e um mapa de leitura dos ADRs. Só cita o que já está nos ADRs e no README; nenhum código mudou.
 

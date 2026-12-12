@@ -139,6 +139,7 @@ Aberto em 2026-11-29, depois do redesenho Cosmos (itens #47 a #56). Combinado co
 Combinado em 2026-12-02 (ADR 051): nada de token, carteira ou operação; só dado público e prova de integridade.
 - [x] **#65** (Issue #127, ADR 051) Dados on-chain somente leitura no Cripto: stablecoins em dólar e TVL por rede, do DeFiLlama, atrás de uma porta, com cache e "não informado".
 - [x] **#66** (Issue #133, ADR 053) Selo de data dos resultados do motor: hash encadeado e verificável da Validação do motor e do diário de sinais, com o hash da ponta para o usuário ancorar de graça no Bitcoin (OpenTimestamps); a âncora automática pelo servidor ficou como evolução.
+- [x] **#67** (Issue #153, ADR 058) Catálogo de fundos abertos da CVM em Mercados (etapa 1): cadastro de cerca de 11,8 mil classes (renda fixa, multimercado, ações; BTG, Itaú, Bradesco, Safra...) com busca e filtro por instituição, sem cota, taxa ou rentabilidade ("não informado"); histórico de cota contra o CDI e carteira por cota ficam para as etapas 2 e 3.
 
 ### Milestone 10 — DevOps e plataforma, sem custo
 - [x] **#61** (Issue #109, ADR 043) Observabilidade: o Actuator e as métricas Prometheus já existiam (ADR 016); entraram os logs em JSON por perfil, a pilha local Prometheus + Grafana com painel e alertas provisionados, a validação disso na CI e o histograma de latência das rotas.
