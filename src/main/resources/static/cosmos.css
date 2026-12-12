@@ -674,3 +674,6 @@ h3.sub .src{letter-spacing:0;text-transform:none;font-weight:400}
 
 /* Cripto: busca entre todas as moedas (#149) */
 .cr-find{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s3);align-items:center;margin:var(--s3) 0}.cr-find input{flex:1 1 280px;min-width:0}
+.fd-warn{margin:var(--s3) 0;padding:var(--s3);border:1px solid var(--gold);border-radius:12px;background:rgba(255,179,64,.06);color:var(--text-2);line-height:1.5}.fd-warn b{color:var(--text)}
+.fd-it{display:grid;grid-template-columns:minmax(0,3fr) auto auto;gap:var(--s1,4px) var(--s3);align-items:center;border-bottom:1px solid var(--line);padding:var(--s2)}.fd-nm{overflow-wrap:anywhere}.fd-it small{grid-column:1/-1;overflow-wrap:anywhere}
+@media(max-width:760px){.fd-it{grid-template-columns:1fr}}
