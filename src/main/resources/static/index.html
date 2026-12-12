@@ -81,7 +81,7 @@
       <div class="ph"><p class="eyebrow">Mercados</p><h1>Como estão os mercados agora?</h1><p class="lede" id="mkLede">Escolha um ativo na lista para ver o gráfico e a leitura dele. Qualquer ativo negociado na B3 ou nos EUA abre pela busca do topo (Ctrl K), e na visão Catálogo você navega por todos os ativos negociados.</p></div>
       <label class="mk-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Buscar por símbolo ou nome (PETR4, Bitcoin, dólar...)" aria-label="Filtrar os ativos acompanhados"></label>
       <div class="mk-pills" id="mkPills" role="group" aria-label="Classe do ativo"></div>
-      <div class="mk-views" role="group" aria-label="Forma de ver os ativos"><button type="button" class="mk-view" data-mkv="lista" aria-pressed="true">Lista</button><button type="button" class="mk-view" data-mkv="tabela" aria-pressed="false">Tabela</button><button type="button" class="mk-view" data-mkv="mapa" aria-pressed="false">Mapa</button><button type="button" class="mk-view" data-mkv="catalogo" aria-pressed="false">Catálogo</button></div>
+      <div class="mk-views" role="group" aria-label="Forma de ver os ativos"><button type="button" class="mk-view" data-mkv="lista" aria-pressed="true">Lista</button><button type="button" class="mk-view" data-mkv="tabela" aria-pressed="false">Tabela</button><button type="button" class="mk-view" data-mkv="mapa" aria-pressed="false">Mapa</button><button type="button" class="mk-view" data-mkv="catalogo" aria-pressed="false">Catálogo</button><button type="button" class="mk-view" data-mkv="fundos" aria-pressed="false">Fundos</button></div>
       <div id="mkLista" class="mk-split">
         <div class="mk-list"><div class="mk-list-h"><b id="mkCount">—</b><span>toque para ver o gráfico</span></div><ul id="mkItems" class="mk-items"></ul></div>
         <div class="mk-side">
@@ -100,6 +100,17 @@
           <ul class="ct-list" id="ctList"><li><span class="skel"></span></li></ul>
           <div class="ct-pager" id="ctPager"></div>
           <p class="src">A lista traz só o cadastro do ativo. A cotação e o sinal aparecem quando você abre um ativo, que passa a ser acompanhado. Ativos sem dado real disponível dizem isso em vez de mostrar números.</p></div>
+      </div>
+      <div id="mkFundos" hidden>
+        <div class="card ct-card"><h2>Fundos abertos da CVM</h2>
+          <p class="fd-warn" role="note"><b>Fundo aberto não tem preço em tempo real.</b> A cota é calculada uma vez por dia e a CVM a publica com 1 a 2 dias úteis de atraso (D+1 ou D+2). Nesta etapa a plataforma mostra só o cadastro: cota, taxas e rentabilidade aparecem como "não informado".</p>
+          <div class="ct-filters"><label class="ct-f"><span>Buscar</span><input id="fdQ" type="search" maxlength="60" autocomplete="off" placeholder="nome, gestor, administrador ou CNPJ (ex.: renda fixa, Itaú)"></label>
+            <label class="ct-f"><span>Classe</span><select id="fdCls"><option value="">Todas as classes</option></select></label>
+            <label class="ct-f"><span>Instituição</span><select id="fdInst"><option value="">Todas as instituições</option></select></label></div>
+          <p class="src" id="fdSum" aria-live="polite"></p>
+          <ul class="ct-list" id="fdList"><li><span class="skel"></span></li></ul>
+          <div class="ct-pager" id="fdPager"></div>
+          <p class="src">Fonte: registro de fundos da CVM (dados abertos, Resolução CVM 175), só classes abertas, em funcionamento normal e não exclusivas. A instituição é o gestor ou o administrador do fundo.</p></div>
       </div>
       <div id="mkMapa" hidden>
       <div class="card globe-card"><h2>Pregões agora <span class="src" style="text-transform:none;letter-spacing:0;margin-left:auto">Estado calculado no servidor, com os feriados oficiais</span></h2>
@@ -558,6 +569,7 @@
 <script src="/app.js"></script>
 <script src="/mercados.js"></script>
 <script src="/catalogo.js"></script>
+<script src="/fundos.js"></script>
 <script src="/ativo.js"></script>
 <script src="/academia.js"></script>
 <script src="/pergunte.js"></script>

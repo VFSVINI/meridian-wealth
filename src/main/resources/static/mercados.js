@@ -222,11 +222,11 @@
   }
   function setView(v) {
     MK.view = v;
-    ['lista', 'tabela', 'mapa', 'catalogo'].forEach(k => { const el = document.getElementById('mk' + k[0].toUpperCase() + k.slice(1)); if (el) el.hidden = k !== v; });
+    ['lista', 'tabela', 'mapa', 'catalogo', 'fundos'].forEach(k => { const el = document.getElementById('mk' + k[0].toUpperCase() + k.slice(1)); if (el) el.hidden = k !== v; });
     document.querySelectorAll('[data-mkv]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mkv === v)));
     const searchRow = document.querySelector('.mk-search'), pillRow = $('#mkPills');
-    if (searchRow) searchRow.hidden = v === 'catalogo';
-    if (pillRow) pillRow.hidden = v === 'catalogo';
+    if (searchRow) searchRow.hidden = v === 'catalogo' || v === 'fundos';
+    if (pillRow) pillRow.hidden = v === 'catalogo' || v === 'fundos';
     progress(v === 'lista' && MK.auto && !reduced.matches);
     render();
   }
