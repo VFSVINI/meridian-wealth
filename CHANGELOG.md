@@ -6,6 +6,11 @@ Cada milestone fecha com uma tag `v0.<N>.0` e uma GitHub Release.
 
 ## [Não lançado]
 
+### Adicionado (Issue #155: catálogo de fundos, etapa 2: rentabilidade e CDI)
+- A visão **Fundos** mostra, para cada fundo com cota recente, o **retorno em 12 meses**, **quanto do CDI rendeu**, os retornos no ano e em 6, 3 e 1 mês, a **data da cota**, o patrimônio e os cotistas, e ordena por maior retorno em 12 meses (`GET /api/funds/browse?sort=ret12m`). Sem cota suficiente na janela, a tela escreve "não informado", nunca zero.
+- Os números vêm de cotas reais do informe diário da CVM e do CDI do Banco Central (SGS 12), pré-calculados por `scripts/build-fund-returns.py` em `catalog/fund-returns.tsv` (1,3 MB, sem série diária em memória). O selo diz "dados até DD/MM/AAAA, CVM e Banco Central, atualização manual" e a tela avisa que rentabilidade passada não garante futura e que a cota é D+1 ou D+2 (ADR 059).
+- Fora desta entrega: carteira valorizada pela cota (etapa 3).
+
 ### Adicionado (Issue #153: catálogo de fundos abertos da CVM, etapa 1)
 - Visão **Fundos** em Mercados: cerca de **11,8 mil classes de fundos abertos** (renda fixa, multimercado, ações, cambial...), incluindo os de BTG, Itaú, Bradesco, Safra, Santander e Caixa, com busca por nome, gestor, administrador ou CNPJ e filtro por classe e por instituição (`GET /api/funds/browse`).
 - O cadastro vem do registro de fundos da CVM (Resolução CVM 175) por `scripts/build-funds.py`, versionado em `catalog/funds.tsv`: **nenhuma cota, taxa ou rentabilidade**. A tela avisa que a cota de fundo aberto é diária (D+1 ou D+2), sem preço em tempo real, e escreve "não informado" onde não há dado (ADR 058).

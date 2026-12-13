@@ -63,3 +63,4 @@ ADRs aceitos não são reescritos; uma mudança de rumo gera um ADR novo que sub
 | [056](056-projecao-probabilistica-com-calibracao.md) | Projeção probabilística com teste de calibração | Aceito | 2026-12-03 |
 | [057](057-threads-comuns-para-requisicoes-e-calculo-pesado.md) | Requisições em threads comuns e cálculo pesado fora das threads virtuais | Aceito | 2026-12-11 |
 | [058](058-catalogo-de-fundos-abertos-da-cvm.md) | Catálogo de fundos abertos da CVM: só cadastro, sem cota | Aceito | 2026-12-12 |
+| [059](059-rentabilidade-dos-fundos-contra-o-cdi.md) | Rentabilidade dos fundos contra o CDI: pré-cálculo offline de cotas reais | Aceito | 2026-12-12 |
