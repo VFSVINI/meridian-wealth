@@ -511,6 +511,18 @@ class ApiIntegrationTest {
         assertThat(perf.get("date")).isNotNull();
         assertThat(((Map<String, Object>) perf.get("returns")).keySet()).containsExactly("1m", "3m", "6m", "12m", "ano");
         assertThat(rest.getForEntity("/api/funds/browse?sort=x", Map.class).getStatusCode().value()).isEqualTo(400);
+        Map<String, Object> best = ((java.util.List<Map<String, Object>>) top.get("items")).get(0);
+        assertThat(((Map<String, Object>) best.get("radar")).get("verdict")).isIn("FAVORABLE", "WATCH", "WAIT", "OUT_OF_PROFILE", "INSUFFICIENT");
+        assertThat((String) top.get("disclaimer")).contains("não é ordem nem recomendação").contains("Rentabilidade passada");
+        assertThat(rest.getForEntity("/api/funds/browse?sort=sharpe12m&size=10", Map.class).getStatusCode().value()).isEqualTo(200);
+        assertThat(rest.getForEntity("/api/funds/browse?sort=mdd12m&size=10", Map.class).getStatusCode().value()).isEqualTo(200);
+        assertThat(rest.getForEntity("/api/funds/browse?profile=NADA", Map.class).getStatusCode().value()).isEqualTo(400);
+        Map<String, Object> det = rest.getForObject("/api/funds/{c}?profile=CONSERVATIVE&horizon=LONG", Map.class, best.get("cnpj"));
+        assertThat(((Map<String, Object>) det.get("fund")).get("cnpj")).isEqualTo(best.get("cnpj"));
+        assertThat(((Map<String, Object>) det.get("rule")).get("favorableFrom")).isEqualTo(65);
+        assertThat((String) det.get("source")).startsWith("Dados até ");
+        assertThat(rest.getForEntity("/api/funds/{c}", Map.class, "00000000000000").getStatusCode().value()).isEqualTo(404);
+        assertThat(rest.getForEntity("/api/funds/{c}", Map.class, "abc").getStatusCode().value()).isEqualTo(400);
         assertThat(rest.getForEntity("/api/funds/browse?size=5", Map.class).getStatusCode().value()).isEqualTo(400);
         assertThat(rest.getForEntity("/api/funds/browse?page=-1", Map.class).getStatusCode().value()).isEqualTo(400);
         assertThat(rest.getForEntity("/api/funds/browse?q=" + "x".repeat(61), Map.class).getStatusCode().value()).isEqualTo(400);
