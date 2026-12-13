@@ -6,6 +6,11 @@ Cada milestone fecha com uma tag `v0.<N>.0` e uma GitHub Release.
 
 ## [Não lançado]
 
+### Adicionado (Issue #159: robô que atualiza os fundos sozinho, sem deploy)
+- Um **workflow diário do GitHub** (`atualizar-fundos`, terça a sábado às 06:30 de Brasília) regera o cadastro e os números dos fundos a partir da CVM, do Banco Central e do Ibovespa, confere o resultado e o publica na branch `data`. Sem PR, sem deploy e sem segredo.
+- O servidor **busca os dados sozinho** no boot e a cada 6 horas, valida e troca o retrato inteiro de uma vez. Se a fonte cair, o arquivo vier cortado, com linha inválida ou com data mais velha que a atual, a tela **segue com o retrato anterior**. O selo agora diz "atualização automática diária" (ADR 061).
+- A cota continua com 1 a 2 dias úteis de atraso na CVM (D+1 ou D+2): o dado mais novo possível é o do último dia útil já publicado.
+
 ### Adicionado (Issue #157: catálogo de fundos, etapa 3: risco, benchmark e radar de janelas)
 - Cada fundo da visão **Fundos** mostra **volatilidade, queda máxima, Sharpe, meses positivos e pior mês** de 12 meses e o **benchmark da classe** (CDI, Ibovespa para ações, dólar para cambial) com o excesso do fundo em pontos percentuais. Ordenação nova por maior Sharpe e por menor queda máxima.
 - **Radar de janelas de fundos**, no formato do radar de ativos: cinco fatores de 0 a 1 (retorno contra o benchmark, risco, Sharpe, consistência e porte), veredito por perfil e horizonte, **por que sim e por que talvez não** com o número real de cada fator, e "fora do perfil" quando a volatilidade passa do teto. Fator sem dado fica de fora da nota (nunca vira zero) e, sem dados bastantes, o veredito é "dados insuficientes". Leitura de condições, não ordem nem recomendação.
