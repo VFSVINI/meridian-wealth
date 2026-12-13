@@ -6,6 +6,12 @@ Cada milestone fecha com uma tag `v0.<N>.0` e uma GitHub Release.
 
 ## [Não lançado]
 
+### Adicionado (Issue #157: catálogo de fundos, etapa 3: risco, benchmark e radar de janelas)
+- Cada fundo da visão **Fundos** mostra **volatilidade, queda máxima, Sharpe, meses positivos e pior mês** de 12 meses e o **benchmark da classe** (CDI, Ibovespa para ações, dólar para cambial) com o excesso do fundo em pontos percentuais. Ordenação nova por maior Sharpe e por menor queda máxima.
+- **Radar de janelas de fundos**, no formato do radar de ativos: cinco fatores de 0 a 1 (retorno contra o benchmark, risco, Sharpe, consistência e porte), veredito por perfil e horizonte, **por que sim e por que talvez não** com o número real de cada fator, e "fora do perfil" quando a volatilidade passa do teto. Fator sem dado fica de fora da nota (nunca vira zero) e, sem dados bastantes, o veredito é "dados insuficientes". Leitura de condições, não ordem nem recomendação.
+- `GET /api/funds/{cnpj}` com a regra pública do radar; `GET /api/funds/browse` aceita `profile`, `horizon` e `sort=sharpe12m|mdd12m`. Os números vêm de cotas reais da CVM, do CDI e do dólar do Banco Central e do Ibovespa, pré-calculados por `scripts/build-fund-returns.py` (ADR 060).
+- Fora desta entrega: composição da carteira dos fundos (arquivo CDA da CVM), IPCA como benchmark e taxas.
+
 ### Adicionado (Issue #155: catálogo de fundos, etapa 2: rentabilidade e CDI)
 - A visão **Fundos** mostra, para cada fundo com cota recente, o **retorno em 12 meses**, **quanto do CDI rendeu**, os retornos no ano e em 6, 3 e 1 mês, a **data da cota**, o patrimônio e os cotistas, e ordena por maior retorno em 12 meses (`GET /api/funds/browse?sort=ret12m`). Sem cota suficiente na janela, a tela escreve "não informado", nunca zero.
 - Os números vêm de cotas reais do informe diário da CVM e do CDI do Banco Central (SGS 12), pré-calculados por `scripts/build-fund-returns.py` em `catalog/fund-returns.tsv` (1,3 MB, sem série diária em memória). O selo diz "dados até DD/MM/AAAA, CVM e Banco Central, atualização manual" e a tela avisa que rentabilidade passada não garante futura e que a cota é D+1 ou D+2 (ADR 059).

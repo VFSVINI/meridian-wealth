@@ -143,7 +143,7 @@ public final class FundRadar {
                 case RISK -> "Volatilidade de " + pct(m.volatility()) + " ao ano e queda máxima de " + pct(m.maxDrawdown()) + " em 12 meses" + (yes ? ": risco baixo." : ": risco alto para o que entrega.");
                 case RETURN_RISK -> "Sharpe de " + String.format(PT_BR, "%.2f", m.sharpe()) + " contra o CDI" + (yes ? ": bom retorno pelo risco." : ": pouco retorno pelo risco.");
                 case CONSISTENCY -> m.positiveMonths() + " de 12 meses positivos e pior mês de " + pct(m.worstMonth()) + (yes ? ": retorno regular." : ": retorno irregular.");
-                case SIZE -> "Patrimônio " + (m.netWorth() == null ? "não informado" : money(m.netWorth())) + " e " + (m.holders() == null ? "cotistas não informados" : m.holders() + " cotistas") + (yes ? ": fundo de porte." : ": fundo pequeno ou concentrado.");
+                case SIZE -> "Patrimônio " + (m.netWorth() == null ? "não informado" : money(m.netWorth())) + " e " + (m.holders() == null ? "cotistas não informados" : m.holders() + (m.holders() == 1 ? " cotista" : " cotistas")) + (yes ? ": fundo de porte." : ": fundo pequeno ou concentrado.");
             };
             out.add(new Reason(f, yes, t));
         }
