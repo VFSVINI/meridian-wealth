@@ -91,16 +91,25 @@
     if (!last || last !== p) { CR.trades.unshift({t: new Date(), p, up: last == null ? null : p >= last}); if (CR.trades.length > 8) CR.trades.pop(); }
     live();
   }
+  /* Gráfico ao vivo: curva suave dos preços reais da janela, cor pela direção (alta, queda ou estável), brilho, régua de preços à direita e o último preço em destaque. Só dado real, nada interpolado além do traço. */
   function lineSvg(vals, W, H, marker) {
     let lo = Math.min(...vals), hi = Math.max(...vals);
     const min = hi * 0.002;   /* a escala nunca fica mais apertada que 0,2% do preço: um tremor de centavos não vira montanha */
     if (hi - lo < min) { const mid = (hi + lo) / 2; lo = mid - min / 2; hi = mid + min / 2; }
-    const pad = (hi - lo) * 0.08 || 1, mn = lo - pad, mx = hi + pad;
-    const X = i => (W - 70) * i / Math.max(vals.length - 1, 1) + 4, Y = v => 6 + (H - 12) * (1 - (v - mn) / (mx - mn));
-    const pts = vals.map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1));
-    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="cr-line" aria-hidden="true"><defs><linearGradient id="crG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8fa8ff" stop-opacity=".35"/><stop offset="1" stop-color="#8fa8ff" stop-opacity="0"/></linearGradient></defs>`
-      + `<polygon points="${X(0).toFixed(1)},${H} ${pts.join(' ')} ${X(vals.length - 1).toFixed(1)},${H}" fill="url(#crG)"/><polyline points="${pts.join(' ')}" fill="none" stroke="#a98bff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`
-      + (marker ? `<line x1="${X(vals.length - 1).toFixed(1)}" x2="${W}" y1="${Y(vals[vals.length - 1]).toFixed(1)}" y2="${Y(vals[vals.length - 1]).toFixed(1)}" stroke="#ffb340" stroke-dasharray="3 4"/><circle cx="${X(vals.length - 1).toFixed(1)}" cy="${Y(vals[vals.length - 1]).toFixed(1)}" r="5" fill="#ffb340"/>` : '') + '</svg>';
+    const pad = (hi - lo) * 0.14 || 1, mn = lo - pad, mx = hi + pad, L = 8, R = W - 88, B = H - 22;
+    const X = i => L + (R - L) * i / Math.max(vals.length - 1, 1), Y = v => 10 + (B - 10) * (1 - (v - mn) / (mx - mn));
+    const P = vals.map((v, i) => [X(i), Y(v)]), n = P.length, last = vals[n - 1];
+    const ch = vals[0] > 0 ? last / vals[0] - 1 : 0, tone = ch > 5e-5 ? 'up' : ch < -5e-5 ? 'dn' : 'fl', c = {up: 'var(--up)', dn: 'var(--down)', fl: 'var(--violet)'}[tone];
+    let d = 'M' + P[0][0].toFixed(1) + ',' + P[0][1].toFixed(1);
+    for (let k = 1; k < n - 1; k++) d += 'Q' + P[k][0].toFixed(1) + ',' + P[k][1].toFixed(1) + ' ' + ((P[k][0] + P[k + 1][0]) / 2).toFixed(1) + ',' + ((P[k][1] + P[k + 1][1]) / 2).toFixed(1);
+    if (n > 1) d += 'L' + P[n - 1][0].toFixed(1) + ',' + P[n - 1][1].toFixed(1);
+    const grid = [0, 1, 2, 3].map(t => { const v = mn + (mx - mn) * t / 3, y = Y(v).toFixed(1); return `<line x1="${L}" x2="${R}" y1="${y}" y2="${y}" class="cr-gl"/><text x="${R + 8}" y="${(Y(v) + 3.5).toFixed(1)}" class="cr-gt">${f(v, v >= 100 ? 2 : 4)}</text>`; }).join('');
+    const ly = Y(last).toFixed(1), lx = P[n - 1][0].toFixed(1);
+    const tag = marker ? `<line x1="${lx}" x2="${R}" y1="${ly}" y2="${ly}" stroke="${c}" stroke-dasharray="2 4" opacity=".7"/><circle cx="${lx}" cy="${ly}" r="5" class="cr-pulse" style="fill:${c}"/><circle cx="${lx}" cy="${ly}" r="4.5" style="fill:${c}" stroke="#04070e" stroke-width="1.5"/>`
+      + `<rect x="${R + 3}" y="${(Y(last) - 10).toFixed(1)}" width="80" height="20" rx="10" style="fill:${c}"/><text x="${R + 43}" y="${(Y(last) + 4).toFixed(1)}" text-anchor="middle" class="cr-bt">${f(last, last >= 100 ? 2 : 4)}</text>` : '';
+    return `<svg viewBox="0 0 ${W} ${H}" class="cr-line" aria-hidden="true"><defs><linearGradient id="crG${tone}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:${c}" stop-opacity=".34"/><stop offset="1" style="stop-color:${c}" stop-opacity="0"/></linearGradient><filter id="crGl" x="-5%" y="-30%" width="110%" height="160%"><feGaussianBlur stdDeviation="3.2"/></filter></defs>${grid}`
+      + (n > 1 ? `<path d="${d}L${P[n - 1][0].toFixed(1)},${B}L${P[0][0].toFixed(1)},${B}Z" fill="url(#crG${tone})"/><path d="${d}" fill="none" style="stroke:${c}" stroke-width="5" opacity=".5" filter="url(#crGl)"/><path d="${d}" fill="none" style="stroke:${c}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>` : '')
+      + `<text x="${L}" y="${H - 5}" class="cr-ax">mais antigo da janela</text><text x="${R}" y="${H - 5}" text-anchor="end" class="cr-ax">agora</text>${tag}</svg>`;
   }
   function live() {
     const u = universe.find(x => x.symbol === CR.live), r = rows[CR.live];
@@ -109,7 +118,7 @@
     if (!r || !hasData(r) || !CR.buf.length) { $('#crLive').innerHTML = '<p class="mute">Sem cotação ao vivo deste ativo agora: ' + ND + '.</p>'; return; }
     const first = CR.buf[0], p = CR.buf[CR.buf.length - 1], d = first > 0 ? p / first - 1 : null;
     $('#crSrc').textContent = r.source + (r.freshness === 'REAL_TIME' ? ' · tempo real' : ' · ' + (r.freshness || ''));
-    $('#crPrice').innerHTML = `<b class="num">${usd(p)}</b><small class="num ${cls(d)}">${d == null ? '' : signed(d, 2) + ' na janela'}</small><small>USD · ${esc(u ? u.name : CR.live)}</small>`;
+    $('#crPrice').innerHTML = `<b class="num ${d == null || Math.abs(d) < 5e-5 ? 'fl' : cls(d)}">${usd(p)}</b><small class="num ${cls(d)}">${d == null ? '' : signed(d, 2) + ' na janela'}</small><small>USD · ${esc(u ? u.name : CR.live)}</small>`;
     paint($('#crChart'), lineSvg(CR.buf.length > 1 ? CR.buf : [p, p], 640, 220, true));
     $('#crStats').innerHTML = `<span>máxima da janela <b class="num">${usd(Math.max(...CR.buf))}</b></span><span>mínima <b class="num">${usd(Math.min(...CR.buf))}</b></span><span>amostras <b class="num">${CR.buf.length}</b></span>`;
     paint($('#crTrades'), CR.trades.map(t => `<li><span class="num">${t.t.toLocaleTimeString('pt-BR')}</span><b class="num ${t.up == null ? '' : t.up ? 'up' : 'dn'}">${usd(t.p)}</b><span class="${t.up == null ? '' : t.up ? 'up' : 'dn'}">${t.up == null ? '·' : t.up ? '▲ subiu' : '▼ caiu'}</span></li>`).join(''));
@@ -135,7 +144,7 @@
       return;
     }
     const cs = d.candles, closes = cs.map(c => c.close), first = closes[0], p = closes[closes.length - 1], dlt = first > 0 ? p / first - 1 : null;
-    $('#crPrice').innerHTML = `<b class="num">${usd(p)}</b><small class="num ${cls(dlt)}">${dlt == null ? '' : signed(dlt, 2) + ' no dia'}</small><small>USD · ${esc(name ? name.name : pair)}</small>`;
+    $('#crPrice').innerHTML = `<b class="num ${cls(d)}">${usd(p)}</b><small class="num ${cls(dlt)}">${dlt == null ? '' : signed(dlt, 2) + ' no dia'}</small><small>USD · ${esc(name ? name.name : pair)}</small>`;
     paint($('#crChart'), lineSvg(closes.length > 1 ? closes.slice(-150) : [p, p], 640, 220, true));
     $('#crStats').innerHTML = `<span>máxima do dia <b class="num">${usd(Math.max(...cs.map(c => c.high)))}</b></span><span>mínima <b class="num">${usd(Math.min(...cs.map(c => c.low)))}</b></span><span>barras de ${esc(d.barSize)} <b class="num">${closes.length}</b></span>`;
     paint($('#crTrades'), cs.slice(-8).reverse().map((c, i, a) => { const prev = a[i + 1], up = prev ? c.close >= prev.close : null; return `<li><span class="num">${new Date(c.time).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})}</span><b class="num ${up == null ? '' : up ? 'up' : 'dn'}">${usd(c.close)}</b><span class="${up == null ? '' : up ? 'up' : 'dn'}">${up == null ? '·' : up ? '▲' : '▼'}</span></li>`; }).join(''));
