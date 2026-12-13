@@ -16,6 +16,7 @@ public class FundsBrowseService {
     public static final Set<String> SORTS = Set.of("ret12m", "sharpe12m", "mdd12m");
     /** Nome do índice de cada código de benchmark gravado pelo gerador (ADR 060); {@code none} (sem benchmark) não está aqui. */
     public static final java.util.Map<String, String> BENCHMARKS = java.util.Map.of("cdi", "CDI", "ibov", "Ibovespa", "usd", "dólar (PTAX)");
+    public static final int MAX_HOLDERS = 1_000_000;
     public static final int MIN_SIZE = 10, MAX_SIZE = 100, MAX_QUERY = 60;
     /** Teto da página pedida: com tamanho de até 100, o deslocamento fica abaixo de 10 milhões e nunca estoura o inteiro (o catálogo tem cerca de 12 mil fundos). */
     public static final int MAX_PAGE = 100_000;
@@ -34,12 +35,18 @@ public class FundsBrowseService {
 
     /** @throws IllegalArgumentException ordenação desconhecida, página fora de 0 a 100 mil, tamanho fora de 10 a 100 ou texto longo demais */
     public View browse(String query, String classification, String institution, String sort, int page, int size) {
+        return browse(query, classification, institution, sort, 0, page, size);
+    }
+
+    /** Igual ao anterior, só com fundos de pelo menos {@code minHolders} cotistas (0 a {@value #MAX_HOLDERS}). */
+    public View browse(String query, String classification, String institution, String sort, long minHolders, int page, int size) {
+        if (minHolders < 0 || minHolders > MAX_HOLDERS) throw new IllegalArgumentException("O mínimo de cotistas deve ser de 0 a " + MAX_HOLDERS + ".");
         if (page < 0 || page > MAX_PAGE) throw new IllegalArgumentException("A página deve ser de 0 a " + MAX_PAGE + ".");
         if (size < MIN_SIZE || size > MAX_SIZE) throw new IllegalArgumentException("O tamanho da página deve ser de " + MIN_SIZE + " a " + MAX_SIZE + ".");
         if (tooLong(query) || tooLong(classification) || tooLong(institution)) throw new IllegalArgumentException("Cada filtro deve ter no máximo " + MAX_QUERY + " caracteres.");
         String order = sort == null ? "" : sort.trim();
         if (!order.isEmpty() && !SORTS.contains(order)) throw new IllegalArgumentException("Ordenação desconhecida: use vazio, ret12m, sharpe12m ou mdd12m.");
-        FundsBrowsePort.Page p = funds.browse(query, classification, institution, order, page * size, size);
+        FundsBrowsePort.Page p = funds.browse(query, classification, institution, order, minHolders, page * size, size);
         int pages = Math.max(1, (p.total() + size - 1) / size);
         return new View(p.total(), page, pages, size, p.items(), p.classes(), p.institutions(), p.asOf());
     }

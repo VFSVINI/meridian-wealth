@@ -70,6 +70,13 @@ class FundsBrowseServiceTest {
         assertThatThrownBy(() -> service.browse("", "", "", "vol", 0, 50)).isInstanceOf(IllegalArgumentException.class);
     }
 
+    @Test void minHoldersIsPassedAndBounded() {
+        service.browse("", "", "", "ret12m", 500, 0, 50);
+        assertThat(calls).containsExactly("|||ret12m|0|50");
+        assertThatThrownBy(() -> service.browse("", "", "", "", -1, 0, 50)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> service.browse("", "", "", "", FundsBrowseService.MAX_HOLDERS + 1L, 0, 50)).isInstanceOf(IllegalArgumentException.class);
+    }
+
     @Test void findNeedsExactly14Digits() {
         assertThatThrownBy(() -> service.find("123")).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> service.find("00.000.000/0001-91")).isInstanceOf(IllegalArgumentException.class);
