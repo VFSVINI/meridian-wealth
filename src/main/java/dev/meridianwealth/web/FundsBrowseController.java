@@ -63,9 +63,9 @@ public class FundsBrowseController {
 
     @GetMapping("/browse")
     public BrowseView browse(@RequestParam(defaultValue = "") String q, @RequestParam(name = "cls", defaultValue = "") String cls, @RequestParam(name = "inst", defaultValue = "") String inst,
-                             @RequestParam(defaultValue = "") String sort, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "50") int size,
+                             @RequestParam(defaultValue = "") String sort, @RequestParam(name = "holders", defaultValue = "0") long holders, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "50") int size,
                              @RequestParam(defaultValue = "MODERATE") InvestorProfile profile, @RequestParam(defaultValue = "YEAR") Horizon horizon) {
-        FundsBrowseService.View v = service.browse(q, cls, inst, sort, page, size);
+        FundsBrowseService.View v = service.browse(q, cls, inst, sort, holders, page, size);
         return new BrowseView(v.total(), v.page(), v.pages(), v.size(), v.items().stream().map(r -> view(r, profile, horizon)).toList(), v.classes().stream().map(f -> new FacetView(f.value(), f.count())).toList(),
                 v.institutions().stream().map(f -> new FacetView(f.value(), f.count())).toList(), v.asOf() == null ? null : v.asOf().toString(), source(v.asOf()), profile.name(), horizon.name(), RADAR_NOTICE, NOTICE);
     }

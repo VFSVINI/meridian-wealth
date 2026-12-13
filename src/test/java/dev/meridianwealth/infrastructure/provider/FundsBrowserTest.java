@@ -103,6 +103,13 @@ class FundsBrowserTest {
         assertThat(mdd.items().stream().map(r -> r.perf().risk().maxDrawdown()).toList()).doesNotContainNull().isSorted();
     }
 
+    @Test void minHoldersKeepsOnlyFundsWithQuotesAndEnoughHolders() {
+        FundsBrowsePort.Page all = browser.browse("", "", "", "ret12m", 0, 0, 100), big = browser.browse("", "", "", "ret12m", 1000, 0, 100);
+        assertThat(big.total()).isPositive().isLessThan(all.total());
+        assertThat(big.items()).allSatisfy(r -> assertThat(r.perf().holders()).isGreaterThanOrEqualTo(1000));
+        assertThat(browser.browse("", "", "", "", 0, 0, 10).total()).isEqualTo(browser.browse("", "", "", "", 0, 10).total());
+    }
+
     @Test void findsAFundByCnpjAndOnlyByItsExactCnpj() {
         FundsBrowsePort.Row any = browser.browse("", "", "", "ret12m", 0, 1).items().get(0);
         assertThat(browser.find(any.cnpj())).hasValueSatisfying(r -> assertThat(r.perf()).isNotNull());

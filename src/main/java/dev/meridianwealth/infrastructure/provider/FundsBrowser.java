@@ -95,9 +95,9 @@ public class FundsBrowser implements FundsBrowsePort {
 
     /** Chaves de ordenação: retorno em 12 meses, Sharpe e queda máxima (NaN = não informado). */
     private static double[] sortKeys(String perf) {
-        if (perf == null) return new double[] {Double.NaN, Double.NaN, Double.NaN};
+        if (perf == null) return new double[] {Double.NaN, Double.NaN, Double.NaN, Double.NaN};
         String[] f = perf.split("\t", -1);
-        return new double[] {key(f[RET12M]), key(f[RISK0 + 2]), key(f[RISK0 + 1])};
+        return new double[] {key(f[RET12M]), key(f[RISK0 + 2]), key(f[RISK0 + 1]), key(f[4])};
     }
 
     private static double key(String v) { return v.isEmpty() ? Double.NaN : Double.parseDouble(v); }
@@ -138,6 +138,11 @@ public class FundsBrowser implements FundsBrowsePort {
 
     @Override
     public Page browse(String query, String classification, String institution, String sort, int offset, int limit) {
+        return browse(query, classification, institution, sort, 0, offset, limit);
+    }
+
+    @Override
+    public Page browse(String query, String classification, String institution, String sort, long minHolders, int offset, int limit) {
         String[] tokens = query == null ? new String[0] : Arrays.stream(fold(query).trim().split("\\s+")).filter(t -> !t.isEmpty()).toArray(String[]::new);
         String cls = classification == null ? "" : classification.trim();
         Snapshot snap = current;
@@ -145,6 +150,7 @@ public class FundsBrowser implements FundsBrowsePort {
         for (Fund f : snap.funds()) {
             if (!cls.isEmpty() && !cls.equals(f.row().classification().isBlank() ? "Sem classe" : f.row().classification())) continue;
             if (institution != null && !matchesInstitution(f, institution)) continue;
+            if (minHolders > 0 && !(f.keys()[3] >= minHolders)) continue;
             if (!matchesAll(f, tokens)) continue;
             hits.add(f);
         }

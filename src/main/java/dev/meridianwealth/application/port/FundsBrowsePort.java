@@ -64,6 +64,11 @@ public interface FundsBrowsePort {
      */
     Page browse(String query, String classification, String institution, String sort, int offset, int limit);
 
+    /** Igual a {@link #browse(String, String, String, String, int, int)}, só com fundos de pelo menos {@code minHolders} cotistas (0 = todos; fundo sem cota não passa quando for maior que 0). */
+    default Page browse(String query, String classification, String institution, String sort, long minHolders, int offset, int limit) {
+        return browse(query, classification, institution, sort, offset, limit);
+    }
+
     /** O fundo pelo CNPJ da classe (14 dígitos), com cota e risco quando há. */
     default Optional<Row> find(String cnpj) { return Optional.empty(); }
 }
