@@ -84,7 +84,7 @@ public class FundsBrowseController {
     }
 
     private static String source(java.time.LocalDate asOf) {
-        return asOf == null ? null : "Dados até " + BR.format(asOf) + ", CVM (informe diário) e Banco Central (CDI), atualização manual";
+        return asOf == null ? null : "Dados até " + BR.format(asOf) + ", CVM (informe diário) e Banco Central (CDI), atualização automática diária";
     }
 
     private static FundView view(FundsBrowsePort.Row r, InvestorProfile profile, Horizon horizon) {
