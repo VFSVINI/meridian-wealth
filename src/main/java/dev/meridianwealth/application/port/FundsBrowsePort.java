@@ -5,6 +5,7 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Porta de saída para navegar o catálogo de fundos abertos da CVM: cadastro (CNPJ, nome, classe, público-alvo, gestor e administrador) e, quando o informe diário traz,
@@ -22,8 +23,14 @@ public interface FundsBrowsePort {
         }
     }
 
-    /** Última cota do fundo (data, valor, patrimônio líquido em reais, cotistas) e retornos por janela ({@link #WINDOWS}). */
-    record Perf(LocalDate date, BigDecimal quota, BigDecimal netWorth, Long holders, Map<String, Ret> returns) {
+    /**
+     * Risco de 12 meses (ADR 060), em % (volatilidade e queda máxima positivas, pior mês pode ser negativo) e Sharpe puro; nulos = não informado. {@code benchmark} é o código da classe ({@code cdi},
+     * {@code ibov}, {@code usd} ou {@code none}) e {@code benchmark12m} o retorno dele na mesma janela do fundo.
+     */
+    record Risk(BigDecimal volatility, BigDecimal maxDrawdown, BigDecimal sharpe, Integer positiveMonths, BigDecimal worstMonth, String benchmark, BigDecimal benchmark12m) {}
+
+    /** Última cota do fundo (data, valor, patrimônio líquido em reais, cotistas), retornos por janela ({@link #WINDOWS}) e risco de 12 meses. */
+    record Perf(LocalDate date, BigDecimal quota, BigDecimal netWorth, Long holders, Map<String, Ret> returns, Risk risk) {
         public Perf {
             returns = java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(returns));
         }
@@ -52,7 +59,11 @@ public interface FundsBrowsePort {
 
     /**
      * @param query palavras do nome, do gestor, do administrador ou o CNPJ; @param classification classe da CVM (ex.: Renda Fixa); @param institution parte do nome do gestor ou do administrador;
-     * @param sort vazio (alfabética, com o nome que casa primeiro) ou {@code ret12m} (maior retorno em 12 meses primeiro; fundo sem retorno vai para o fim)
+     * @param sort vazio (alfabética, com o nome que casa primeiro), {@code ret12m} (maior retorno em 12 meses primeiro), {@code sharpe12m} (maior Sharpe primeiro) ou {@code mdd12m} (menor queda máxima primeiro);
+     *             fundo sem a métrica vai para o fim
      */
     Page browse(String query, String classification, String institution, String sort, int offset, int limit);
+
+    /** O fundo pelo CNPJ da classe (14 dígitos), com cota e risco quando há. */
+    default Optional<Row> find(String cnpj) { return Optional.empty(); }
 }

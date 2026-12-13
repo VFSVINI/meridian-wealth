@@ -83,10 +83,40 @@ class FundsBrowserTest {
     }
 
     @Test void parsesAReturnsLineWithEmptyFieldsAsNull() {
-        FundsBrowsePort.Perf p = FundsBrowser.parse("00017024000153\t2026-12-09\t45.79\t1237324\t1\t0.79\t1.07\t\t\t\t\t10.73\t14.11\t\t");
+        FundsBrowsePort.Perf p = FundsBrowser.parse("00017024000153\t2026-12-09\t45.79\t1237324\t1\t0.79\t1.07\t\t\t\t\t10.73\t14.11\t\t\t0.05\t0.4\t\t12\t0.7\tcdi\t14.11");
         assertThat(p.returns().get("1m").percentOfCdi()).isEqualByComparingTo("73.8");
         assertThat(p.returns().get("3m").fund()).isNull();
         assertThat(p.returns().get("12m").percentOfCdi()).isEqualByComparingTo("76.0");
         assertThat(p.returns().get("ano").cdi()).isNull();
+    }
+
+    @Test void riskAndBenchmarkComeFromTheFileAndSortsPutMissingLast() {
+        FundsBrowsePort.Perf p = FundsBrowser.parse("00017024000153\t2026-12-09\t45.79\t1237324\t1\t0.79\t1.07\t\t\t\t\t10.73\t14.11\t\t\t0.05\t0.4\t\t12\t0.7\tcdi\t14.11");
+        assertThat(p.risk().volatility()).isEqualByComparingTo("0.05");
+        assertThat(p.risk().sharpe()).as("Sharpe vazio é não informado, nunca zero").isNull();
+        assertThat(p.risk().positiveMonths()).isEqualTo(12);
+        assertThat(p.risk().benchmark()).isEqualTo("cdi");
+        FundsBrowsePort.Page sharpe = browser.browse("", "", "", "sharpe12m", 0, 100);
+        java.util.List<java.math.BigDecimal> sh = sharpe.items().stream().map(r -> r.perf().risk().sharpe()).toList();
+        assertThat(sh).doesNotContainNull().isSortedAccordingTo(java.util.Comparator.reverseOrder());
+        FundsBrowsePort.Page mdd = browser.browse("", "", "", "mdd12m", 0, 100);
+        assertThat(mdd.items().stream().map(r -> r.perf().risk().maxDrawdown()).toList()).doesNotContainNull().isSorted();
+    }
+
+    @Test void findsAFundByCnpjAndOnlyByItsExactCnpj() {
+        FundsBrowsePort.Row any = browser.browse("", "", "", "ret12m", 0, 1).items().get(0);
+        assertThat(browser.find(any.cnpj())).hasValueSatisfying(r -> assertThat(r.perf()).isNotNull());
+        assertThat(browser.find("00000000000000")).isEmpty();
+    }
+
+    @Test void classBenchmarksFollowThePublishedRule() {
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (String cls : new String[] {"Ações", "Cambial", "Renda Fixa", "FMP-FGTS"})
+            browser.browse("", cls, "", "ret12m", 0, 100).items().forEach(r -> {
+                if (r.perf() == null || r.perf().risk() == null) return;
+                String b = r.perf().risk().benchmark();
+                seen.add(cls + ":" + b);
+            });
+        assertThat(seen).contains("Ações:ibov", "Cambial:usd", "Renda Fixa:cdi").doesNotContain("Ações:cdi", "Renda Fixa:ibov").noneMatch(x -> x.startsWith("FMP-FGTS:") && !x.endsWith(":none"));
     }
 }
