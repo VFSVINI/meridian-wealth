@@ -103,11 +103,13 @@
       </div>
       <div id="mkFundos" hidden>
         <div class="card ct-card"><h2>Fundos abertos da CVM</h2>
-          <p class="fd-warn" role="note"><b>Fundo aberto não tem preço em tempo real.</b> A cota é calculada uma vez por dia e a CVM a publica com 1 a 2 dias úteis de atraso (D+1 ou D+2). Rentabilidade passada não garante rentabilidade futura. A rentabilidade vem de cotas reais da CVM e é comparada ao CDI do mesmo período; quando o fundo não tem cota suficiente na janela, aparece "não informado". Taxas: não informado nesta etapa.</p>
+          <p class="fd-warn" role="note"><b>Fundo aberto não tem preço em tempo real.</b> A cota é calculada uma vez por dia e a CVM a publica com 1 a 2 dias úteis de atraso (D+1 ou D+2). Rentabilidade passada não garante rentabilidade futura. A rentabilidade vem de cotas reais da CVM e é comparada ao CDI do mesmo período; quando o fundo não tem cota suficiente na janela, aparece "não informado". Cada fundo traz volatilidade, queda máxima, Sharpe e o benchmark da classe (CDI, Ibovespa ou dólar) de 12 meses e uma leitura "por que sim, por que talvez não" para o perfil e o horizonte escolhidos: leitura das condições, não ordem nem recomendação de investimento. Taxas: não informado nesta etapa.</p>
           <div class="ct-filters"><label class="ct-f"><span>Buscar</span><input id="fdQ" type="search" maxlength="60" autocomplete="off" placeholder="nome, gestor, administrador ou CNPJ (ex.: renda fixa, Itaú)"></label>
             <label class="ct-f"><span>Classe</span><select id="fdCls"><option value="">Todas as classes</option></select></label>
             <label class="ct-f"><span>Instituição</span><select id="fdInst"><option value="">Todas as instituições</option></select></label>
-            <label class="ct-f"><span>Ordenar</span><select id="fdSort"><option value="">Nome</option><option value="ret12m">Maior retorno em 12 meses</option></select></label></div>
+            <label class="ct-f"><span>Ordenar</span><select id="fdSort"><option value="">Nome</option><option value="ret12m">Maior retorno em 12 meses</option><option value="sharpe12m">Maior Sharpe em 12 meses</option><option value="mdd12m">Menor queda máxima em 12 meses</option></select></label>
+            <label class="ct-f"><span>Perfil</span><select id="fdProf"><option value="CONSERVATIVE">Conservador</option><option value="MODERATE" selected>Moderado</option><option value="BOLD">Arrojado</option><option value="AGGRESSIVE">Agressivo</option></select></label>
+            <label class="ct-f"><span>Horizonte</span><select id="fdHor"><option value="SHORT">Curto prazo</option><option value="YEAR" selected>Cerca de 1 ano</option><option value="LONG">Longo prazo</option></select></label></div>
           <p class="src" id="fdSum" aria-live="polite"></p>
           <ul class="ct-list" id="fdList"><li><span class="skel"></span></li></ul>
           <div class="ct-pager" id="fdPager"></div>
