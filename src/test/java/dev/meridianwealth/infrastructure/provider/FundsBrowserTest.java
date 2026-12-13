@@ -11,7 +11,7 @@ class FundsBrowserTest {
 
     @Test void theWholeCatalogIsBrowsableAndOrderedByName() {
         FundsBrowsePort.Page p = browser.browse("", "", "", "", 0, 50);
-        assertThat(p.total()).isEqualTo(FundsBrowser.size()).isGreaterThan(10_000);
+        assertThat(p.total()).isEqualTo(browser.size()).isGreaterThan(10_000);
         assertThat(p.items()).hasSize(50);
         assertThat(p.items()).allSatisfy(r -> assertThat(r.cnpj()).matches("\\d{14}"));
         assertThat(p.items()).extracting(FundsBrowsePort.Row::cnpj).doesNotHaveDuplicates();
@@ -56,7 +56,7 @@ class FundsBrowserTest {
     @Test void facetsCoverTheWholeCatalogRegardlessOfTheFilter() {
         FundsBrowsePort.Page all = browser.browse("", "", "", "", 0, 10), filtered = browser.browse("itau", "Ações", "", "", 0, 10);
         assertThat(filtered.classes()).isEqualTo(all.classes());
-        assertThat(all.classes().stream().mapToInt(FundsBrowsePort.Facet::count).sum()).isEqualTo(FundsBrowser.size());
+        assertThat(all.classes().stream().mapToInt(FundsBrowsePort.Facet::count).sum()).isEqualTo(browser.size());
         assertThat(all.classes()).extracting(FundsBrowsePort.Facet::value).contains("Renda Fixa", "Multimercado", "Ações");
         assertThat(all.institutions()).extracting(FundsBrowsePort.Facet::value).contains("BTG", "Itaú", "Bradesco", "Safra");
         assertThat(all.institutions()).allSatisfy(f -> assertThat(f.count()).isPositive());

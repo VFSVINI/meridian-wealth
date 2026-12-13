@@ -504,7 +504,7 @@ class ApiIntegrationTest {
         Map<String, Object> btg = rest.getForObject("/api/funds/browse?inst=BTG&cls={c}&size=10", Map.class, "Renda Fixa");
         assertThat((Integer) btg.get("total")).isPositive();
         for (Map<String, Object> i : (java.util.List<Map<String, Object>>) btg.get("items")) assertThat(i.get("classification")).isEqualTo("Renda Fixa");
-        assertThat((String) d.get("source")).startsWith("Dados até ").contains("CVM").contains("atualização manual");
+        assertThat((String) d.get("source")).startsWith("Dados até ").contains("CVM").contains("atualização automática diária");
         assertThat((String) d.get("notice")).contains("Rentabilidade passada não garante");
         Map<String, Object> top = rest.getForObject("/api/funds/browse?sort=ret12m&size=10", Map.class);
         Map<String, Object> perf = (Map<String, Object>) ((java.util.List<Map<String, Object>>) top.get("items")).get(0).get("perf");
