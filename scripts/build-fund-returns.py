@@ -47,6 +47,18 @@ def fetch(url, timeout=60):
             time.sleep(15 * (attempt + 1))
 
 
+def fetch_json(url):
+    """JSON de uma API instável (o BCB às vezes responde 502, 503 ou uma página HTML): repete a chamada inteira, leitura e interpretação, até 6 vezes."""
+    for attempt in range(6):
+        try:
+            with fetch(url) as r:
+                return json.load(r)
+        except Exception:
+            if attempt == 5:
+                raise
+            time.sleep(15 * (attempt + 1))
+
+
 def shift(d, months):
     y, m = divmod(d.year * 12 + d.month - 1 - months, 12)
     m += 1
@@ -77,8 +89,7 @@ def fetch_zip(folder, ym):
 
 def cdi_series(first, last):
     url = 'https://api.bcb.gov.br/dados/serie/bcdata.sgs.12/dados?formato=json&dataInicial=%s&dataFinal=%s' % (first.strftime('%d/%m/%Y'), last.strftime('%d/%m/%Y'))
-    with fetch(url) as r:
-        rows = json.load(r)
+    rows = fetch_json(url)
     days = sorted((date(int(x['data'][6:]), int(x['data'][3:5]), int(x['data'][:2])), Decimal(x['valor'])) for x in rows)
     dates = [d for d, _ in days]
     acc = [Decimal(1)]
@@ -90,8 +101,7 @@ def cdi_series(first, last):
 def yahoo_series(symbol, first, last):
     t0, t1 = int(time.mktime((first - timedelta(days=10)).timetuple())), int(time.mktime((last + timedelta(days=3)).timetuple()))
     req = urllib.request.Request('https://query1.finance.yahoo.com/v8/finance/chart/%s?period1=%d&period2=%d&interval=1d' % (symbol, t0, t1), headers={'User-Agent': 'Mozilla/5.0'})
-    with fetch(req) as r:
-        res = json.load(r)['chart']['result'][0]
+    res = fetch_json(req)['chart']['result'][0]
     pts = {}
     for ts, c in zip(res['timestamp'], res['indicators']['quote'][0]['close']):
         if c is not None and c > 0:
@@ -103,8 +113,7 @@ def ptax_series(first, last):
     f = lambda d: d.strftime('%m-%d-%Y')
     url = ("https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoDolarPeriodo(dataInicial=@dataInicial,dataFinalCotacao=@dataFinalCotacao)"
            "?@dataInicial='%s'&@dataFinalCotacao='%s'&$format=json&$select=cotacaoVenda,dataHoraCotacao&$top=10000") % (f(first - timedelta(days=10)), f(last + timedelta(days=3)))
-    with fetch(url) as r:
-        rows = json.load(r)['value']
+    rows = fetch_json(url)['value']
     pts = {date.fromisoformat(x['dataHoraCotacao'][:10]): Decimal(str(x['cotacaoVenda'])) for x in rows}
     return sorted(pts), [pts[d] for d in sorted(pts)]
 
