@@ -102,19 +102,29 @@
           <p class="src">A lista traz só o cadastro do ativo. A cotação e o sinal aparecem quando você abre um ativo, que passa a ser acompanhado. Ativos sem dado real disponível dizem isso em vez de mostrar números.</p></div>
       </div>
       <div id="mkFundos" hidden>
-        <div class="card ct-card"><h2>Fundos abertos da CVM</h2>
-          <p class="fd-warn" role="note"><b>Fundo aberto não tem preço em tempo real.</b> A cota é calculada uma vez por dia e a CVM a publica com 1 a 2 dias úteis de atraso (D+1 ou D+2). Rentabilidade passada não garante rentabilidade futura. A rentabilidade vem de cotas reais da CVM e é comparada ao CDI do mesmo período; quando o fundo não tem cota suficiente na janela, aparece "não informado". Cada fundo traz volatilidade, queda máxima, Sharpe e o benchmark da classe (CDI, Ibovespa ou dólar) de 12 meses e uma leitura "por que sim, por que talvez não" para o perfil e o horizonte escolhidos: leitura das condições, não ordem nem recomendação de investimento. Taxas: não informado nesta etapa.</p>
-          <div class="ct-filters"><label class="ct-f"><span>Buscar</span><input id="fdQ" type="search" maxlength="60" autocomplete="off" placeholder="nome, gestor, administrador ou CNPJ (ex.: renda fixa, Itaú)"></label>
-            <label class="ct-f"><span>Classe</span><select id="fdCls"><option value="">Todas as classes</option></select></label>
+        <section class="card fd-hero" aria-labelledby="fdH">
+          <p class="eyebrow">Fundos de investimento</p>
+          <h2 id="fdH">Qual fundo você quer conhecer?</h2>
+          <div class="fd-search">
+            <input id="fdQ" type="search" maxlength="60" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="fdSug" aria-autocomplete="list" placeholder="Digite o nome do fundo, o gestor ou o CNPJ">
+            <ul id="fdSug" class="fd-sug" role="listbox" aria-label="Fundos encontrados" hidden></ul>
+          </div>
+          <p class="fd-warn" role="note"><b>Fundo aberto não tem preço em tempo real.</b> A cota é calculada uma vez por dia e a CVM a publica com 1 a 2 dias úteis de atraso (D+1 ou D+2). Rentabilidade passada não garante rentabilidade futura. Onde não há cota suficiente, aparece "não informado".</p>
+        </section>
+        <section id="fdBoard" class="card fd-board" aria-label="Ranking de fundos">
+          <div class="fd-head"><h3>Ranking de rentabilidade</h3><div class="mk-pills" id="fdCls" role="group" aria-label="Classe do fundo"></div></div>
+          <div class="fd-filters">
+            <label class="ct-f"><span>Ordenar por</span><select id="fdSort"><option value="ret12m">Maior retorno em 12 meses</option><option value="sharpe12m">Maior Sharpe em 12 meses</option><option value="mdd12m">Menor queda máxima em 12 meses</option><option value="">Nome</option></select></label>
             <label class="ct-f"><span>Instituição</span><select id="fdInst"><option value="">Todas as instituições</option></select></label>
-            <label class="ct-f"><span>Ordenar</span><select id="fdSort"><option value="">Nome</option><option value="ret12m">Maior retorno em 12 meses</option><option value="sharpe12m">Maior Sharpe em 12 meses</option><option value="mdd12m">Menor queda máxima em 12 meses</option></select></label>
-            <label class="ct-f"><span>Perfil</span><select id="fdProf"><option value="CONSERVATIVE">Conservador</option><option value="MODERATE" selected>Moderado</option><option value="BOLD">Arrojado</option><option value="AGGRESSIVE">Agressivo</option></select></label>
-            <label class="ct-f"><span>Horizonte</span><select id="fdHor"><option value="SHORT">Curto prazo</option><option value="YEAR" selected>Cerca de 1 ano</option><option value="LONG">Longo prazo</option></select></label></div>
+            <label class="ct-f"><span>Cotistas</span><select id="fdHold"><option value="0">Todos os fundos</option><option value="100" selected>100 ou mais</option><option value="1000">1.000 ou mais</option><option value="10000">10.000 ou mais</option></select></label>
+          </div>
           <p class="src" id="fdSum" aria-live="polite"></p>
-          <ul class="ct-list" id="fdList"><li><span class="skel"></span></li></ul>
+          <ol class="fd-rank" id="fdRank"><li><span class="skel"></span></li></ol>
           <div class="ct-pager" id="fdPager"></div>
           <p class="src" id="fdSrc"></p>
-          <p class="src">Fontes: registro de fundos e informe diário da CVM (dados abertos, Resolução CVM 175), só classes abertas, em funcionamento normal e não exclusivas; CDI do Banco Central (SGS 12). A instituição é o gestor ou o administrador do fundo.</p></div>
+          <p class="src">Fontes: registro de fundos e informe diário da CVM (dados abertos, Resolução CVM 175), só classes abertas, em funcionamento normal e não exclusivas; CDI do Banco Central (SGS 12). Fundos com poucos cotistas distorcem o ranking: ajuste o filtro de cotistas. Cada fundo traz volatilidade, queda máxima, Sharpe e o benchmark da classe de 12 meses e uma leitura "por que sim, por que talvez não": leitura das condições, não ordem nem recomendação de investimento. Taxas: não informado nesta etapa.</p>
+        </section>
+        <section id="fdDetail" class="card fd-detail" hidden aria-live="polite" aria-label="Detalhe do fundo"></section>
       </div>
       <div id="mkMapa" hidden>
       <div class="card globe-card"><h2>Pregões agora <span class="src" style="text-transform:none;letter-spacing:0;margin-left:auto">Estado calculado no servidor, com os feriados oficiais</span></h2>
