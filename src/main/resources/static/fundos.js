@@ -1,11 +1,21 @@
-/* Fundos na página Mercados: navegar o cadastro dos fundos abertos da CVM (renda fixa, multimercado, ações...), com busca por nome, gestor ou administrador, filtro por classe e por instituição, em páginas (GET /api/funds/browse).
-   Só cadastro: a cota de fundo aberto é diária (D+1 ou D+2) e esta etapa não tem taxa nem rentabilidade, e a tela diz "não informado" em vez de inventar número.
+/* Fundos na página Mercados: navegar os fundos abertos da CVM (renda fixa, multimercado, ações...), com busca por nome, gestor ou administrador, filtro por classe e por instituição, ordenação por retorno em 12 meses, em páginas (GET /api/funds/browse).
+   Cota, patrimônio e rentabilidade vêm do informe diário da CVM (cota diária, D+1 ou D+2) e o CDI do Banco Central; a tela diz "não informado" quando a cota não cobre a janela, em vez de inventar número ou mostrar zero.
    Depende de app.js ($, esc, f). Sem global novo. */
 (function () {
-  const U = {q: '', cls: '', inst: '', page: 0, seq: 0, ready: false, timer: 0};
+  const U = {q: '', cls: '', inst: '', sort: '', page: 0, seq: 0, ready: false, timer: 0};
   const paint = (el, html) => { if (el && el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; } };
   const cnpj = s => /^\d{14}$/.test(s) ? s.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5') : s;
 
+  const br = iso => iso ? iso.slice(8) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : '';
+  const pc = v => v === null || v === undefined ? 'não informado' : (v > 0 ? '+' : '') + f(v, 2) + '%';
+  const money = v => v === null || v === undefined ? 'não informado' : 'R$ ' + f(v, 0);
+  function perf(p) {
+    if (!p) return '<small class="mute">Cota, patrimônio e rentabilidade: não informado (o fundo não tem cota recente no informe da CVM)</small>';
+    const r = p.returns || {}, y = r['12m'] || {}, pct = y.percentOfCdi === null || y.percentOfCdi === undefined ? 'não informado' : 'rendeu ' + f(y.percentOfCdi, 1) + '% do CDI';
+    const cell = (k, label) => `<span>${label}: <b class="num">${pc((r[k] || {}).fund)}</b></span>`;
+    return `<small class="fd-pf"><span>12 meses: <b class="num">${pc(y.fund)}</b></span><span>${pct}${y.cdi === null || y.cdi === undefined ? '' : ' (CDI ' + f(y.cdi, 2) + '%)'}</span>${cell('ano', 'No ano')}${cell('6m', '6 meses')}${cell('3m', '3 meses')}${cell('1m', '1 mês')}</small>`
+      + `<small class="mute">Cota de ${esc(br(p.date))}: ${p.quota === null ? 'não informado' : 'R$ ' + f(p.quota, 4)} · Patrimônio: ${money(p.netWorth)} · Cotistas: ${p.holders === null ? 'não informado' : f(p.holders, 0)}</small>`;
+  }
   function facets(d) {
     if (U.ready) return;
     U.ready = true;
@@ -14,7 +24,7 @@
   }
   async function load() {
     const me = ++U.seq, out = $('#fdList');
-    const url = '/api/funds/browse?q=' + encodeURIComponent(U.q) + '&cls=' + encodeURIComponent(U.cls) + '&inst=' + encodeURIComponent(U.inst) + '&page=' + U.page + '&size=50';
+    const url = '/api/funds/browse?q=' + encodeURIComponent(U.q) + '&sort=' + encodeURIComponent(U.sort) + '&cls=' + encodeURIComponent(U.cls) + '&inst=' + encodeURIComponent(U.inst) + '&page=' + U.page + '&size=50';
     let d;
     try {
       const r = await fetch(url);
@@ -28,13 +38,15 @@
     paint($('#fdSum'), d.total ? `<b class="num">${f(d.total, 0)}</b> fundos${U.q || U.cls || U.inst ? ' com este filtro' : ' no cadastro'}, mostrando <span class="num">${f(first, 0)}</span> a <span class="num">${f(last, 0)}</span>` : 'Nenhum fundo com este filtro. Tente outras palavras.');
     paint(out, d.items.map(x => `<li class="fd-it"><span class="fd-nm">${esc(x.name)}</span><span class="cs-chip">${esc(x.classification || 'Sem classe')}</span><span class="cs-chip cy">${esc(x.audience || 'não informado')}</span>`
       + `<small class="mute">CNPJ ${esc(cnpj(x.cnpj))} · Gestor: ${esc(x.manager || 'não informado')} · Administrador: ${esc(x.administrator || 'não informado')}${x.anbima ? ' · ' + esc(x.anbima) : ''}</small>`
-      + '<small class="mute">Cota, taxas e rentabilidade: não informado</small></li>').join(''));
+      + perf(x.perf) + '</li>').join(''));
+    paint($('#fdSrc'), d.source ? esc(d.source) + '. Rentabilidade passada não garante rentabilidade futura; a cota é diária, D+1 ou D+2.' : '');
     paint($('#fdPager'), `<button type="button" class="ghost" data-fdp="-1"${d.page <= 0 ? ' disabled' : ''}>Anterior</button><span class="src">Página <span class="num">${f(d.page + 1, 0)}</span> de <span class="num">${f(d.pages, 0)}</span></span><button type="button" class="ghost" data-fdp="1"${d.page + 1 >= d.pages ? ' disabled' : ''}>Próxima</button>`);
   }
   function init() {
     const box = $('#mkFundos'); if (!box || box.dataset.ready) return; box.dataset.ready = '1';
     $('#fdQ').addEventListener('input', () => { clearTimeout(U.timer); U.timer = setTimeout(() => { U.q = $('#fdQ').value.trim(); U.page = 0; load(); }, 250); });
     $('#fdCls').addEventListener('change', () => { U.cls = $('#fdCls').value; U.page = 0; load(); });
+    $('#fdSort').addEventListener('change', () => { U.sort = $('#fdSort').value; U.page = 0; load(); });
     $('#fdInst').addEventListener('change', () => { U.inst = $('#fdInst').value; U.page = 0; load(); });
     box.addEventListener('click', e => {
       const p = e.target.closest('[data-fdp]');
