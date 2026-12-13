@@ -6,6 +6,10 @@ Cada milestone fecha com uma tag `v0.<N>.0` e uma GitHub Release.
 
 ## [Não lançado]
 
+### Alterado (Issue #162: visual dos fundos e do gráfico de cripto ao vivo)
+- **Fundos:** a tela deixou de despejar tudo de uma vez. Agora tem **busca com autocompletar** (nome, gestor ou CNPJ, com setas e Enter), um **ranking limpo** dos mais rentáveis em 12 meses (nome, classe, barra, retorno e % do CDI) com filtro por classe, instituição e mínimo de cotistas (padrão 100, porque fundo com 1 cotista distorce o topo), e, ao clicar num fundo, o **detalhe**: gestor, administrador, CNPJ, cota, patrimônio, cotistas, retornos em 1, 3, 6 e 12 meses e no ano contra o CDI em barras, risco, benchmark e a leitura "por que sim, por que talvez não" por perfil e horizonte. `GET /api/funds/browse` aceita `holders` (mínimo de cotistas).
+- **Cripto ao vivo:** o gráfico ganhou curva suave, cor pela direção (alta, queda ou estável), brilho, régua de preços, rótulo do último preço e ponto pulsante (sem animação com movimento reduzido). Continuam só os preços reais da janela.
+
 ### Adicionado (Issue #159: robô que atualiza os fundos sozinho, sem deploy)
 - Um **workflow diário do GitHub** (`atualizar-fundos`, terça a sábado às 06:30 de Brasília) regera o cadastro e os números dos fundos a partir da CVM, do Banco Central e do Ibovespa, confere o resultado e o publica na branch `data`. Sem PR, sem deploy e sem segredo.
 - O servidor **busca os dados sozinho** no boot e a cada 6 horas, valida e troca o retrato inteiro de uma vez. Se a fonte cair, o arquivo vier cortado, com linha inválida ou com data mais velha que a atual, a tela **segue com o retrato anterior**. O selo agora diz "atualização automática diária" (ADR 061).
