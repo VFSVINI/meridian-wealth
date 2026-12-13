@@ -34,14 +34,17 @@ Q = Decimal('0.0001')
 
 
 def fetch(url, timeout=60):
-    """urlopen com 4 tentativas (o BCB responde 503 de vez em quando)."""
-    for attempt in range(4):
+    """urlopen com User-Agent de navegador (o BCB devolve 503 ao Python puro nos servidores do GitHub) e 6 tentativas com espera crescente."""
+    req = url if isinstance(url, urllib.request.Request) else urllib.request.Request(url)
+    if not req.has_header('User-agent'):
+        req.add_header('User-Agent', 'Mozilla/5.0 (compatible; MeridianWealth/0.2)')
+    for attempt in range(6):
         try:
-            return urllib.request.urlopen(url, timeout=timeout)
+            return urllib.request.urlopen(req, timeout=timeout)
         except Exception:
-            if attempt == 3:
+            if attempt == 5:
                 raise
-            time.sleep(5 * (attempt + 1))
+            time.sleep(15 * (attempt + 1))
 
 
 def shift(d, months):
