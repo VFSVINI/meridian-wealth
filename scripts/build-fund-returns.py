@@ -196,7 +196,13 @@ def main(folder, funds, out):
     full = max(d for d, n in count.items() if n >= len(series) * 0.5)
     first = min(count)
     cdi = cdi_series(first - timedelta(days=15), full + timedelta(days=5))
-    bench = {'ibov': yahoo_series('%5EBVSP', first, full), 'usd': ptax_series(first, full)}
+    bench = {}
+    for kind, load in (('ibov', lambda: yahoo_series('%5EBVSP', first, full)), ('usd', lambda: ptax_series(first, full))):
+        try:
+            bench[kind] = load()
+        except Exception as e:  # fonte do benchmark fora do ar: os fundos dessa classe ficam sem benchmark ("nao informado"), o resto segue
+            print('benchmark', kind, 'indisponivel:', e, file=sys.stderr)
+            bench[kind] = ([], [])
     rows = []
     for c in sorted(series):
         s = series[c]
