@@ -7,7 +7,9 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.math.BigDecimal;
 import java.text.Normalizer;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -15,24 +17,51 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.springframework.stereotype.Component;
 
 /**
  * Catálogo estático dos fundos abertos da CVM (ADR 058, gerado por {@code scripts/build-funds.py} do registro de fundos da CVM): filtra e fatia em memória,
- * sem rede. Guarda só cadastro: <b>nenhuma cota, taxa ou rentabilidade</b>.
+ * sem rede. Junta o cadastro com {@code fund-returns.tsv} (ADR 059, gerado por {@code scripts/build-fund-returns.py} do informe diário da CVM e do CDI do BCB): cota, patrimônio e retornos
+ * de cotas reais. Fundo sem linha no arquivo, ou janela sem cota suficiente, fica sem o dado ("não informado"). Guarda só o texto da linha de cada fundo e a lê quando a página o pede, para poupar memória.
  */
 @Component
 public class FundsBrowser implements FundsBrowsePort {
-    private record Fund(Row row, String folded, String name, String people) {}
+    private record Fund(Row row, String folded, String name, String people, String perf, double ret12m) {}
 
     /** Instituições mais procuradas: o texto é o rótulo da tela e a palavra buscada no gestor ou no administrador (início de palavra, sem acento). */
     private static final List<String> INSTITUTIONS = List.of("BTG", "Itaú", "Bradesco", "Safra", "Santander", "Caixa", "Banco do Brasil", "XP", "Genial", "Sicredi", "Vinci");
     private static final String RESOURCE = "/catalog/funds.tsv";
+    private static final String RETURNS = "/catalog/fund-returns.tsv";
+    private static final Pattern AS_OF = Pattern.compile("Ultima data completa do informe: (\\d{4}-\\d{2}-\\d{2})");
+    private static final int RET12M = 5 + 2 * WINDOWS.indexOf("12m");
+    private static LocalDate asOf;
     private static final List<Fund> FUNDS = load();
     private static final List<Facet> CLASSES = classCounts();
     private static final List<Facet> INSTITUTION_FACETS = INSTITUTIONS.stream().map(i -> new Facet(i, (int) FUNDS.stream().filter(f -> matchesInstitution(f, i)).count())).toList();
 
+    /** CNPJ -> linha do arquivo de retornos; guarda também a data completa do informe em {@code asOf}. */
+    private static Map<String, String> loadReturns() {
+        Map<String, String> out = new LinkedHashMap<>();
+        try (InputStream in = FundsBrowser.class.getResourceAsStream(RETURNS)) {
+            if (in == null) return out;
+            try (BufferedReader r = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
+                for (String line = r.readLine(); line != null; line = r.readLine()) {
+                    if (line.startsWith("#")) {
+                        Matcher m = AS_OF.matcher(line);
+                        if (m.find()) asOf = LocalDate.parse(m.group(1));
+                    } else if (!line.isBlank()) out.put(line.substring(0, line.indexOf('\t')), line);
+                }
+            }
+            return out;
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
     private static List<Fund> load() {
+        Map<String, String> returns = loadReturns();
         try (InputStream in = FundsBrowser.class.getResourceAsStream(RESOURCE)) {
             if (in == null) throw new IllegalStateException("Catálogo de fundos ausente: " + RESOURCE);
             List<Fund> out = new ArrayList<>(12_500);
@@ -41,13 +70,36 @@ public class FundsBrowser implements FundsBrowsePort {
                     if (line.isBlank() || line.startsWith("#")) continue;
                     String[] f = line.split("\t", -1);
                     if (f.length != 7) throw new IllegalStateException("Linha inválida no catálogo de fundos: " + line);
-                    out.add(new Fund(new Row(f[0], f[1], f[2], f[3], f[4], f[5], f[6]), fold(f[0] + " " + f[1]), fold(f[1]), " " + fold(f[5]) + " | " + fold(f[6])));
+                    String perf = returns.get(f[0]);
+                    out.add(new Fund(new Row(f[0], f[1], f[2], f[3], f[4], f[5], f[6]), fold(f[0] + " " + f[1]), fold(f[1]), " " + fold(f[5]) + " | " + fold(f[6]), perf, sortKey(perf)));
                 }
             }
             return List.copyOf(out);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    private static double sortKey(String perf) {
+        if (perf == null) return Double.NaN;
+        String v = perf.split("\t", -1)[RET12M];
+        return v.isEmpty() ? Double.NaN : Double.parseDouble(v);
+    }
+
+    private static BigDecimal num(String s) { return s.isEmpty() ? null : new BigDecimal(s); }
+
+    /** Lê a linha do arquivo de retornos: data, cota, patrimônio, cotistas e, por janela, retorno e CDI (campo vazio = nulo). */
+    static Perf parse(String line) {
+        String[] f = line.split("\t", -1);
+        if (f.length != 5 + 2 * WINDOWS.size()) throw new IllegalStateException("Linha inválida nos retornos dos fundos: " + line);
+        Map<String, Ret> rets = new LinkedHashMap<>();
+        for (int i = 0; i < WINDOWS.size(); i++) rets.put(WINDOWS.get(i), new Ret(num(f[5 + 2 * i]), num(f[6 + 2 * i])));
+        return new Perf(LocalDate.parse(f[1]), num(f[2]), num(f[3]), f[4].isEmpty() ? null : Long.valueOf(f[4]), rets);
+    }
+
+    private static Row withPerf(Fund f) {
+        Row r = f.row();
+        return f.perf() == null ? r : new Row(r.cnpj(), r.name(), r.classification(), r.anbima(), r.audience(), r.manager(), r.administrator(), parse(f.perf()));
     }
 
     private static List<Facet> classCounts() {
@@ -68,7 +120,7 @@ public class FundsBrowser implements FundsBrowsePort {
     }
 
     @Override
-    public Page browse(String query, String classification, String institution, int offset, int limit) {
+    public Page browse(String query, String classification, String institution, String sort, int offset, int limit) {
         String[] tokens = query == null ? new String[0] : Arrays.stream(fold(query).trim().split("\\s+")).filter(t -> !t.isEmpty()).toArray(String[]::new);
         String cls = classification == null ? "" : classification.trim();
         List<Fund> hits = new ArrayList<>();
@@ -83,8 +135,9 @@ public class FundsBrowser implements FundsBrowsePort {
             String first = tokens[0];
             hits.sort(Comparator.comparingInt((Fund f) -> f.name().startsWith(first) ? 0 : nameHas(f, tokens) ? 1 : 2));
         }
+        if ("ret12m".equals(sort)) hits.sort(Comparator.comparingDouble((Fund f) -> Double.isNaN(f.ret12m()) ? Double.POSITIVE_INFINITY : -f.ret12m()));
         int from = Math.min(Math.max(offset, 0), hits.size()), to = Math.min(from + Math.max(limit, 0), hits.size());
-        return new Page(hits.size(), hits.subList(from, to).stream().map(Fund::row).toList(), CLASSES, INSTITUTION_FACETS);
+        return new Page(hits.size(), hits.subList(from, to).stream().map(FundsBrowser::withPerf).toList(), CLASSES, INSTITUTION_FACETS, asOf);
     }
 
     private static boolean matchesAll(Fund f, String[] tokens) {
