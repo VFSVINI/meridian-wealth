@@ -1,0 +1,63 @@
+name: atualizar-fundos
+
+# Robô dos fundos (ADR 061): regera o cadastro e os retornos dos fundos da CVM (e o CDI, o Ibovespa e o dólar) e publica os dois arquivos na branch `data`.
+# O servidor busca de lá sozinho (FundsRefresher): não há PR, deploy nem segredo. A CVM publica a cota com 1 a 2 dias úteis de atraso, então rodar de terça a sábado, de manhã,
+# pega o último dia útil já publicado. Se algo falha (fonte fora do ar, dado estranho), o job falha, NADA é publicado e o servidor segue com o retrato anterior.
+on:
+  schedule:
+    - cron: '30 9 * * 2-6'   # 06:30 em Brasília
+  workflow_dispatch:
+
+concurrency:
+  group: atualizar-fundos
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  atualizar:
+    name: Regera e publica os dados dos fundos
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Baixa o registro de fundos da CVM e gera o cadastro
+        run: |
+          mkdir -p "$RUNNER_TEMP/registro" "$RUNNER_TEMP/informe" "$RUNNER_TEMP/out"
+          curl -fsSL --retry 4 --retry-delay 10 -o "$RUNNER_TEMP/registro.zip" https://dados.cvm.gov.br/dados/FI/CAD/DADOS/registro_fundo_classe.zip
+          unzip -q -o "$RUNNER_TEMP/registro.zip" -d "$RUNNER_TEMP/registro"
+          python -I scripts/build-funds.py "$RUNNER_TEMP/registro" "$RUNNER_TEMP/out/funds.tsv"
+      - name: Baixa o informe diário e calcula retornos, risco e benchmark
+        run: python -I scripts/build-fund-returns.py "$RUNNER_TEMP/informe" "$RUNNER_TEMP/out/funds.tsv" "$RUNNER_TEMP/out/fund-returns.tsv"
+      - name: Confere os arquivos antes de publicar
+        run: |
+          python -I - "$RUNNER_TEMP/out" <<'PY'
+          import re, sys
+          from datetime import date, timedelta
+          out = sys.argv[1]
+          lines = lambda n: [l for l in open(out + '/' + n, encoding='utf-8') if l.strip() and not l.startswith('#')]
+          funds, rets = lines('funds.tsv'), lines('fund-returns.tsv')
+          head = open(out + '/fund-returns.tsv', encoding='utf-8').read()
+          m = re.search(r'Ultima data completa do informe: (\d{4})-(\d{2})-(\d{2})', head)
+          assert m, 'sem a data do informe'
+          as_of = date(int(m[1]), int(m[2]), int(m[3]))
+          assert len(funds) >= 10000, 'poucos fundos: %d' % len(funds)
+          assert len(rets) >= 5000, 'poucos fundos com cota: %d' % len(rets)
+          assert all(len(l.rstrip('\n').split('\t')) == 22 for l in rets), 'linha de retornos com colunas erradas'
+          assert date.today() - as_of <= timedelta(days=10), 'dados velhos demais: %s' % as_of
+          print('ok:', len(funds), 'fundos,', len(rets), 'com cota, dados ate', as_of)
+          PY
+      - name: Publica na branch data (um commit só, sem histórico acumulado)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --orphan data
+          mkdir -p catalog
+          cp "$RUNNER_TEMP/out/funds.tsv" "$RUNNER_TEMP/out/fund-returns.tsv" catalog/
+          git add catalog
+          git commit -q -m "dados dos fundos de $(date -u +%F)"
+          git push --force origin data
