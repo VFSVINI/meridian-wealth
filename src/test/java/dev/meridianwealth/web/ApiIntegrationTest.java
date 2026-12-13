@@ -504,6 +504,13 @@ class ApiIntegrationTest {
         Map<String, Object> btg = rest.getForObject("/api/funds/browse?inst=BTG&cls={c}&size=10", Map.class, "Renda Fixa");
         assertThat((Integer) btg.get("total")).isPositive();
         for (Map<String, Object> i : (java.util.List<Map<String, Object>>) btg.get("items")) assertThat(i.get("classification")).isEqualTo("Renda Fixa");
+        assertThat((String) d.get("source")).startsWith("Dados até ").contains("CVM").contains("atualização manual");
+        assertThat((String) d.get("notice")).contains("Rentabilidade passada não garante");
+        Map<String, Object> top = rest.getForObject("/api/funds/browse?sort=ret12m&size=10", Map.class);
+        Map<String, Object> perf = (Map<String, Object>) ((java.util.List<Map<String, Object>>) top.get("items")).get(0).get("perf");
+        assertThat(perf.get("date")).isNotNull();
+        assertThat(((Map<String, Object>) perf.get("returns")).keySet()).containsExactly("1m", "3m", "6m", "12m", "ano");
+        assertThat(rest.getForEntity("/api/funds/browse?sort=x", Map.class).getStatusCode().value()).isEqualTo(400);
         assertThat(rest.getForEntity("/api/funds/browse?size=5", Map.class).getStatusCode().value()).isEqualTo(400);
         assertThat(rest.getForEntity("/api/funds/browse?page=-1", Map.class).getStatusCode().value()).isEqualTo(400);
         assertThat(rest.getForEntity("/api/funds/browse?q=" + "x".repeat(61), Map.class).getStatusCode().value()).isEqualTo(400);
