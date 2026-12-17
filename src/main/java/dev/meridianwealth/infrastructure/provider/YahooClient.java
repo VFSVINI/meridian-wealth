@@ -61,6 +61,27 @@ public class YahooClient implements ProviderStatusSource {
         return executor.callPatiently(() -> parseDated(http.get(u, Map.of())), ResilientExecutor.BACKGROUND_WAIT);
     }
 
+    /** Proventos pagos nos últimos 5 anos (evento de dividendos do mesmo endpoint de gráfico), em ordem de data. A data é a da Yahoo (ex-dividendo), no fuso da bolsa. Vazio quando o ativo não distribui. */
+    public List<dev.meridianwealth.domain.income.IncomeForecast.Payout> dividends(String symbol) {
+        String u = "https://query1.finance.yahoo.com/v8/finance/chart/" + URLEncoder.encode(symbol, StandardCharsets.UTF_8) + "?range=5y&interval=1mo&events=div";
+        return executor.callPatiently(() -> parseDividends(http.get(u, Map.of())), ResilientExecutor.BACKGROUND_WAIT);
+    }
+
+    static List<dev.meridianwealth.domain.income.IncomeForecast.Payout> parseDividends(String json) throws IOException {
+        JsonNode res = JSON.readTree(json).path("chart").path("result").path(0);
+        if (res.isMissingNode() || res.isNull()) throw new IOException("Yahoo: resposta sem resultado");
+        ZoneId zone = zoneOf(res.path("meta"));
+        List<dev.meridianwealth.domain.income.IncomeForecast.Payout> out = new ArrayList<>();
+        for (JsonNode d : res.path("events").path("dividends")) {
+            double amount = d.path("amount").asDouble(0);
+            long ts = d.path("date").asLong(0);
+            if (amount <= 0 || ts <= 0) continue;
+            out.add(new dev.meridianwealth.domain.income.IncomeForecast.Payout(Instant.ofEpochSecond(ts).atZone(zone).toLocalDate(), java.math.BigDecimal.valueOf(amount)));
+        }
+        out.sort(java.util.Comparator.comparing(dev.meridianwealth.domain.income.IncomeForecast.Payout::date));
+        return out;
+    }
+
     static Dated parseDated(String json) throws IOException {
         return new Dated(parseChart(json), zoneOf(JSON.readTree(json).path("chart").path("result").path(0).path("meta")));
     }
