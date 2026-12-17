@@ -377,7 +377,7 @@ h3.sub .src{letter-spacing:0;text-transform:none;font-weight:400}
 @media(max-width:640px){.gp-steps,.gp-th,.gp-news{grid-template-columns:1fr}}
 
 /* Minha Carteira (item #52): KPIs, rosca, mapa das posições e abas */
-#ctBody[data-tab="visao"] [data-ctg]:not([data-ctg="visao"]),#ctBody[data-tab="posicoes"] [data-ctg]:not([data-ctg="posicoes"]),#ctBody[data-tab="lancamentos"] [data-ctg]:not([data-ctg="lancamentos"]){display:none}
+#ctBody[data-tab="visao"] [data-ctg]:not([data-ctg="visao"]),#ctBody[data-tab="posicoes"] [data-ctg]:not([data-ctg="posicoes"]),#ctBody[data-tab="lancamentos"] [data-ctg]:not([data-ctg="lancamentos"]),#ctBody[data-tab="proventos"] [data-ctg]:not([data-ctg="proventos"]){display:none}
 .ct-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s3);margin-bottom:var(--s3)}
 .ct-kpi,.ct-card{border:1px solid var(--line);border-radius:16px;padding:var(--s4);background:linear-gradient(180deg,rgba(14,22,48,.85),rgba(8,13,30,.85));min-width:0}
 :root[data-theme="ivory"] .ct-kpi,:root[data-theme="ivory"] .ct-card{background:var(--panel)}
@@ -699,3 +699,6 @@ h3.sub .src{letter-spacing:0;text-transform:none;font-weight:400}
 .fd-radar{display:grid;gap:var(--s3)}.fd-rh{display:flex;align-items:center;gap:var(--s4)}.fd-ring{width:104px;height:104px;flex:none}.fd-trk{stroke:var(--line-2)}.fd-rn{fill:var(--text);font:600 26px var(--mono)}.fd-rv{margin:0 0 var(--s1,4px)}
 .fd-sel{display:flex;flex-wrap:wrap;gap:var(--s3)}.fd-sel .mk-pills{margin:0}.fd-why{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4)}.fd-why ul{margin:var(--s1,4px) 0 0 var(--s4,20px);padding:0;color:var(--text-2);line-height:1.5}.fd-why p{margin:0}
 @media(max-width:900px){.fd-row{grid-template-columns:28px minmax(0,1fr) 100px}.fd-bar,.fd-v{display:none}.fd-filters,.fd-meta,.fd-why{grid-template-columns:1fr}.fd-big{text-align:left}}
+
+/* proventos (ADR 061) */
+.pv-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:var(--s3);margin:var(--s3) 0}.pv-form{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:flex-end;margin:var(--s3) 0}.pv-form label{display:grid;gap:4px;font-size:13px;color:var(--text-2)}.pv-none{margin-top:var(--s3);color:var(--text-2)}.pv-none ul{margin:var(--s2) 0 0;padding-left:var(--s4)}
