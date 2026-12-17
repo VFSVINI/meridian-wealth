@@ -6,6 +6,9 @@ Cada milestone fecha com uma tag `v0.<N>.0` e uma GitHub Release.
 
 ## [Não lançado]
 
+### Adicionado (Issue #164: painel de proventos na carteira)
+- Nova aba **Proventos** em Minha Carteira: quanto cada posição deve pagar de dividendos, rendimentos e JCP no próximo mês, em 3, 6 e 12 meses, com a faixa (menor e maior pagamento do último ano), barras mês a mês, tabela por ativo (frequência, yield de 12 meses, valor por cota, próximos pagamentos) e o simulador **"e se eu comprar mais?"**. A previsão repete os pagamentos reais dos últimos 12 meses (Yahoo, evento de dividendos), multiplicados pela quantidade lançada, em reais (dólar pelo PTAX). Tesouro, CDB, fundos da CVM e ativos sem pagamento aparecem como "sem dado" e ficam fora dos totais. `GET /api/me/income` e `GET /api/income/{símbolo}`; ADR 062. O passado não garante o futuro e os valores são brutos, sem imposto.
+
 ### Alterado (Issue #162: visual dos fundos e do gráfico de cripto ao vivo)
 - **Fundos:** a tela deixou de despejar tudo de uma vez. Agora tem **busca com autocompletar** (nome, gestor ou CNPJ, com setas e Enter), um **ranking limpo** dos mais rentáveis em 12 meses (nome, classe, barra, retorno e % do CDI) com filtro por classe, instituição e mínimo de cotistas (padrão 100, porque fundo com 1 cotista distorce o topo), e, ao clicar num fundo, o **detalhe**: gestor, administrador, CNPJ, cota, patrimônio, cotistas, retornos em 1, 3, 6 e 12 meses e no ano contra o CDI em barras, risco, benchmark e a leitura "por que sim, por que talvez não" por perfil e horizonte. `GET /api/funds/browse` aceita `holders` (mínimo de cotistas).
 - **Cripto ao vivo:** o gráfico ganhou curva suave, cor pela direção (alta, queda ou estável), brilho, régua de preços, rótulo do último preço e ponto pulsante (sem animação com movimento reduzido). Continuam só os preços reais da janela.
