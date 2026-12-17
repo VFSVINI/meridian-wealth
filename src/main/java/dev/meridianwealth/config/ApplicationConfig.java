@@ -187,6 +187,12 @@ public class ApplicationConfig {
     }
 
     @Bean
+    dev.meridianwealth.application.portfolio.IncomeService incomeService(PortfolioService portfolio, MarketService market, dev.meridianwealth.application.port.DividendHistoryPort dividends,
+                                                               Clock brasiliaClock) {
+        return new dev.meridianwealth.application.portfolio.IncomeService(portfolio, market, dividends, brasiliaClock);
+    }
+
+    @Bean
     MonteCarloService.PortfolioSource riskPortfolioSource(PortfolioService portfolio, MarketService market) {
         return who -> portfolio.list(who).lines().stream().map(l -> new MonteCarloService.Holding(l.assetKey(), l.valuation().position().asset().label(), l.symbol(),
                 l.valuation().position().currency().name(), l.valuation().currentValueBrl(), l.type().category().name(), l.type().category().label(), riskOf(market, l.symbol()))).toList();
