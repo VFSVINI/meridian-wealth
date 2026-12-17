@@ -306,7 +306,7 @@
 
     <section class="page" data-page="carteira" hidden>
       <div class="ph"><p class="eyebrow">Minha carteira</p><h1>Quanto eu tenho, onde e com que risco?</h1><p class="lede">Um registro seu, com valores ao preço de fechamento. Comece pela visão geral e abra os detalhes quando quiser. O que não tem dado fica "não informado".</p></div>
-      <div class="gp-tabs"><div class="mk-pills" id="ctTabs" role="tablist" aria-label="Seções da carteira"><button type="button" class="mk-pill" role="tab" data-ctt="visao" aria-pressed="true">Visão geral</button><button type="button" class="mk-pill" role="tab" data-ctt="posicoes" aria-pressed="false">Posições</button><button type="button" class="mk-pill" role="tab" data-ctt="lancamentos" aria-pressed="false">Lançamentos</button></div><div class="actions" id="ctActions"></div></div>
+      <div class="gp-tabs"><div class="mk-pills" id="ctTabs" role="tablist" aria-label="Seções da carteira"><button type="button" class="mk-pill" role="tab" data-ctt="visao" aria-pressed="true">Visão geral</button><button type="button" class="mk-pill" role="tab" data-ctt="posicoes" aria-pressed="false">Posições</button><button type="button" class="mk-pill" role="tab" data-ctt="lancamentos" aria-pressed="false">Lançamentos</button><button type="button" class="mk-pill" role="tab" data-ctt="proventos" aria-pressed="false">Proventos</button></div><div class="actions" id="ctActions"></div></div>
       <p id="ctMsg" class="src" role="status" aria-live="polite"></p>
       <div class="card" id="ctGate" hidden></div>
       <div id="ctBody" data-tab="visao" hidden>
@@ -328,6 +328,7 @@
         <div class="card" id="ctAdh" data-ctg="visao"></div>
         <div class="card" id="ctPos" data-ctg="posicoes"></div>
         <div class="card" id="ctBook" data-ctg="lancamentos"></div>
+        <div class="card" id="ctInc" data-ctg="proventos"></div>
         <div class="card" data-ctg="posicoes"><h2>Ganho ou perda por posição</h2><div id="ctPnlWrap"></div></div>
       </div>
     </section>
@@ -604,6 +605,7 @@
 <script src="/config.js"></script>
 <script src="/auth.js"></script>
 <script src="/carteira.js"></script>
+<script src="/proventos.js"></script>
 <script src="/mapa.js"></script>
 <script src="/shopping.js"></script>
 <script src="/montecarlo.js"></script>
