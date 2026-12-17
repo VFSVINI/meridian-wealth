@@ -66,3 +66,4 @@ ADRs aceitos não são reescritos; uma mudança de rumo gera um ADR novo que sub
 | [059](059-rentabilidade-dos-fundos-contra-o-cdi.md) | Rentabilidade dos fundos contra o CDI: pré-cálculo offline de cotas reais | Aceito | 2026-12-12 |
 | [060](060-risco-benchmark-e-radar-de-janelas-dos-fundos.md) | Risco, benchmark por classe e radar de janelas dos fundos | Aceito | 2026-12-12 |
 | [061](061-robo-que-atualiza-os-fundos-sem-deploy.md) | Robô que atualiza os fundos sozinho, sem deploy | Aceito | 2026-12-12 |
+| [062](062-proventos-a-receber-pelo-historico-real.md) | Proventos a receber: previsão pela repetição do histórico real de pagamentos | Aceito | 2026-12-17 |
